@@ -42,11 +42,11 @@ export function WelcomeModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="welcome-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/72 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-lg"
     >
-      <div className="animate-modal-reveal relative w-full max-w-lg overflow-hidden rounded-3xl border border-[rgba(26,34,29,0.16)] bg-[#fbf9f4] shadow-2xl">
-        {/* Top topographic contour header strip */}
-        <div className="relative overflow-hidden bg-[#1d4d3d] px-6 py-6 text-[#fbf9f4] sm:px-8">
+      <div className="animate-modal-reveal relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/15 bg-[#122119]/95 text-[#F5F3EE] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]">
+        {/* Top topographic ridge header band */}
+        <div className="relative overflow-hidden border-b border-white/10 bg-white/[0.04] px-6 py-6 sm:px-8">
           <svg
             aria-hidden="true"
             viewBox="0 0 500 140"
@@ -56,34 +56,28 @@ export function WelcomeModal() {
             <path
               d="M-20 110 C 80 65, 160 120, 260 72 C 350 28, 430 85, 520 42"
               fill="none"
-              stroke="#e6b865"
+              stroke="#EAB308"
               strokeWidth="1.5"
             />
             <path
               d="M-20 132 C 110 85, 200 138, 305 88 C 390 48, 445 102, 520 66"
               fill="none"
-              stroke="#fbf9f4"
-              strokeWidth="1.2"
-            />
-            <path
-              d="M-20 82 C 65 40, 155 88, 250 44 C 345 4, 420 55, 520 18"
-              fill="none"
-              stroke="#fbf9f4"
-              strokeWidth="1"
+              stroke="#F5F3EE"
+              strokeWidth="1.1"
             />
           </svg>
 
           <div className="relative">
-            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#e6c785]">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#EAB308]">
               {t.welcomeEyebrow}
             </p>
             <h2
               id="welcome-modal-title"
-              className="mt-2 font-serif text-2xl font-semibold leading-snug tracking-tight text-[#fbf9f4] sm:text-[26px]"
+              className="mt-2 font-serif text-2xl font-semibold leading-snug tracking-tight text-[#F5F3EE] sm:text-[26px]"
             >
               {t.welcomeTitle}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#d7e5df]">
+            <p className="mt-2 text-sm leading-relaxed text-[#F5F3EE]/75">
               {t.welcomeSubtitle}
             </p>
           </div>
@@ -93,8 +87,8 @@ export function WelcomeModal() {
         <form onSubmit={handleSubmit} className="space-y-6 px-6 py-6 sm:px-8 sm:py-7">
           {/* Step 1: Choose Language */}
           <div>
-            <label className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#445049]">
-              <Globe2 className="h-4 w-4 text-[#1d4d3d]" />
+            <label className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F3EE]/75">
+              <Globe2 className="h-4 w-4 text-[#EAB308]" />
               <span>{t.chooseLanguage}</span>
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -103,13 +97,13 @@ export function WelcomeModal() {
                 id="welcome-lang-vi"
                 onClick={() => setLang("vi")}
                 aria-pressed={lang === "vi"}
-                className={`flex flex-col items-start rounded-2xl border px-4 py-3.5 text-left transition-all ${
+                className={`flex min-h-[56px] flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-all ${
                   lang === "vi"
-                    ? "border-[#1d4d3d] bg-[#e3eee9]/70 text-[#1a221d] shadow-xs"
-                    : "border-[rgba(26,34,29,0.14)] bg-[#f6f2ea]/60 text-[#445049] hover:border-[rgba(26,34,29,0.28)]"
+                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
+                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
                 }`}
               >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1d4d3d]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
                   VI
                 </span>
                 <span className="mt-0.5 text-sm font-semibold">Tiếng Việt</span>
@@ -120,13 +114,13 @@ export function WelcomeModal() {
                 id="welcome-lang-en"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`flex flex-col items-start rounded-2xl border px-4 py-3.5 text-left transition-all ${
+                className={`flex min-h-[56px] flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-all ${
                   lang === "en"
-                    ? "border-[#1d4d3d] bg-[#e3eee9]/70 text-[#1a221d] shadow-xs"
-                    : "border-[rgba(26,34,29,0.14)] bg-[#f6f2ea]/60 text-[#445049] hover:border-[rgba(26,34,29,0.28)]"
+                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
+                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
                 }`}
               >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1d4d3d]">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
                   EN
                 </span>
                 <span className="mt-0.5 text-sm font-semibold">English</span>
@@ -134,13 +128,13 @@ export function WelcomeModal() {
             </div>
           </div>
 
-          {/* Step 2: Enter Name */}
+          {/* Step 2: Enter Name (explicit text-base / 16px to prevent iOS Safari auto-zoom) */}
           <div>
             <label
               htmlFor="welcome-name-input"
-              className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#445049]"
+              className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F3EE]/75"
             >
-              <UserRound className="h-4 w-4 text-[#1d4d3d]" />
+              <UserRound className="h-4 w-4 text-[#EAB308]" />
               <span>{t.enterNameLabel}</span>
             </label>
             <input
@@ -154,10 +148,10 @@ export function WelcomeModal() {
                 if (!touched) setTouched(true);
               }}
               placeholder={t.enterNamePlaceholder}
-              className="w-full rounded-2xl border border-[rgba(26,34,29,0.2)] bg-white px-4 py-3 text-base text-[#1a221d] placeholder:text-[#8a948e] transition-colors focus:border-[#1d4d3d] focus:outline-none focus:ring-2 focus:ring-[#1d4d3d]/20"
+              className="min-h-[48px] w-full rounded-2xl border border-white/20 bg-white/[0.08] px-4 py-3 text-base text-[#F5F3EE] placeholder:text-[#F5F3EE]/45 transition-colors focus:border-[#EAB308] focus:bg-white/[0.11] focus:outline-none focus:ring-2 focus:ring-[#EAB308]/25"
             />
             {touched && !canSubmit && (
-              <p className="mt-1.5 text-xs font-medium text-[#a83529]">
+              <p className="mt-1.5 text-xs font-medium text-[#FCA5A5]">
                 {t.enterNameRequired}
               </p>
             )}
@@ -169,18 +163,18 @@ export function WelcomeModal() {
               type="submit"
               id="welcome-start-btn"
               disabled={!canSubmit}
-              className={`flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm font-semibold transition-all sm:text-base ${
+              className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base font-semibold transition-all ${
                 canSubmit
-                  ? "cursor-pointer bg-[#1d4d3d] text-[#fbf9f4] shadow-md hover:bg-[#14392c] active:scale-[0.99]"
-                  : "cursor-not-allowed bg-[#dcd5c7] text-[#7a837d]"
+                  ? "cursor-pointer bg-[#EAB308] text-[#111815] shadow-lg hover:bg-[#facc15] active:scale-[0.99]"
+                  : "cursor-not-allowed bg-white/10 text-[#F5F3EE]/40"
               }`}
             >
               <span>{t.startJourneyBtn}</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4.5 w-4.5" />
             </button>
 
-            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#6c7770]">
-              <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#b07a2c]" />
+            <p className="flex items-center justify-center gap-1.5 text-center text-xs text-[#F5F3EE]/62">
+              <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#EAB308]" />
               <span>{t.audioUnlockHint}</span>
             </p>
           </div>

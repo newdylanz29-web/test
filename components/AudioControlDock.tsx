@@ -32,6 +32,7 @@ export function AudioControlDock({
 }: AudioControlDockProps) {
   const t = getUiCopy(lang);
   const title = lang === "vi" ? activeLandmark.name_vi : activeLandmark.name_en;
+  const accent = activeLandmark.theme.accent;
   const progressPercent =
     narrator.duration > 0
       ? Math.min(100, (narrator.currentTime / narrator.duration) * 100)
@@ -52,18 +53,34 @@ export function AudioControlDock({
     <aside
       id="audio-control-dock"
       aria-label="Audio narration controls"
-      className="fixed inset-x-0 bottom-0 z-30 px-3 pb-3 sm:px-5 sm:pb-4 pointer-events-none"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-3 sm:px-5 sm:pb-4"
     >
-      <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-[rgba(26,34,29,0.16)] bg-[#fbf9f4]/95 px-3.5 py-2.5 shadow-[0_12px_36px_-10px_rgba(26,34,29,0.22)] backdrop-blur-md sm:px-5 sm:py-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-white/15 bg-black/68 px-3.5 py-2.5 text-[#F5F3EE] shadow-[0_18px_48px_-12px_rgba(0,0,0,0.75)] backdrop-blur-xl sm:px-5 sm:py-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-4">
           {/* Left: Track info & equalizer */}
           <div className="flex min-w-0 flex-1 items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e3eee9] font-mono text-xs font-semibold text-[#1d4d3d]">
+            <div
+              style={{
+                backgroundColor: `${accent}22`,
+                borderColor: `${accent}55`,
+                color: accent,
+              }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-mono text-xs font-semibold transition-colors duration-500"
+            >
               {narrator.isPlaying && !narrator.isMuted ? (
                 <span className="flex h-4 items-end gap-[2px]" aria-hidden="true">
-                  <span className="eq-bar h-3.5 w-[3px] rounded-full bg-[#1d4d3d]" />
-                  <span className="eq-bar eq-bar-delay-1 h-4 w-[3px] rounded-full bg-[#1d4d3d]" />
-                  <span className="eq-bar eq-bar-delay-2 h-2.5 w-[3px] rounded-full bg-[#1d4d3d]" />
+                  <span
+                    style={{ backgroundColor: accent }}
+                    className="eq-bar h-3.5 w-[3px] rounded-full"
+                  />
+                  <span
+                    style={{ backgroundColor: accent }}
+                    className="eq-bar eq-bar-delay-1 h-4 w-[3px] rounded-full"
+                  />
+                  <span
+                    style={{ backgroundColor: accent }}
+                    className="eq-bar eq-bar-delay-2 h-2.5 w-[3px] rounded-full"
+                  />
                 </span>
               ) : (
                 `0${activeLandmark.order}`
@@ -72,20 +89,20 @@ export function AudioControlDock({
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="truncate text-xs font-semibold text-[#1a221d] sm:text-sm">
+                <p className="truncate text-xs font-semibold text-[#F5F3EE] sm:text-sm">
                   {title}
                 </p>
-                <span className="shrink-0 rounded bg-[#ebe4d7] px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#445049]">
+                <span className="shrink-0 rounded bg-white/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#F5F3EE]/85">
                   {lang}
                 </span>
               </div>
-              <p className="truncate text-[11px] text-[#6c7770]">{statusLabel}</p>
+              <p className="truncate text-[11px] text-[#F5F3EE]/62">{statusLabel}</p>
             </div>
           </div>
 
           {/* Center: Progress bar */}
-          <div className="flex items-center gap-2.5 sm:w-56 md:w-64">
-            <span className="w-8 shrink-0 text-right font-mono text-[11px] text-[#6c7770]">
+          <div className="flex items-center gap-2.5 sm:w-52 md:w-64">
+            <span className="w-8 shrink-0 text-right font-mono text-[11px] text-[#F5F3EE]/65">
               {formatTime(narrator.currentTime)}
             </span>
             <div className="relative flex flex-1 items-center">
@@ -100,26 +117,27 @@ export function AudioControlDock({
                 value={narrator.duration > 0 ? narrator.currentTime : 0}
                 onChange={(e) => narrator.seek(Number(e.target.value))}
                 style={{
-                  background: `linear-gradient(to right, #1d4d3d ${progressPercent}%, #ddd6c8 ${progressPercent}%)`,
+                  background: `linear-gradient(to right, ${accent} ${progressPercent}%, rgba(255,255,255,0.2) ${progressPercent}%)`,
                 }}
-                className="audio-scrubber h-1 w-full rounded-full disabled:cursor-not-allowed disabled:opacity-50"
+                className="audio-scrubber h-1.5 w-full rounded-full disabled:cursor-not-allowed disabled:opacity-45"
               />
             </div>
-            <span className="w-8 shrink-0 font-mono text-[11px] text-[#6c7770]">
+            <span className="w-8 shrink-0 font-mono text-[11px] text-[#F5F3EE]/65">
               {formatTime(narrator.duration)}
             </span>
           </div>
 
           {/* Right: Transport controls */}
-          <div className="flex shrink-0 items-center justify-end gap-1.5">
+          <div className="flex shrink-0 items-center justify-end gap-2">
             {narrator.needsInteraction && narrator.hasAudioFile ? (
               <button
                 type="button"
                 id="audio-enable-btn"
                 onClick={narrator.enableAndPlay}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#1d4d3d] px-3.5 py-1.5 text-xs font-semibold text-[#fbf9f4] transition-colors hover:bg-[#14392c]"
+                style={{ backgroundColor: accent }}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold text-[#111815] shadow-sm transition-transform hover:brightness-105 active:scale-[0.98]"
               >
-                <Volume2 className="h-3.5 w-3.5" />
+                <Volume2 className="h-4 w-4" />
                 <span>{t.audioDockEnableBtn}</span>
               </button>
             ) : (
@@ -129,16 +147,29 @@ export function AudioControlDock({
                   id="audio-play-pause-btn"
                   onClick={narrator.togglePlay}
                   disabled={!narrator.hasAudioFile || narrator.isLoading}
-                  title={narrator.isPlaying ? t.audioDockPauseTitle : t.audioDockPlayTitle}
-                  aria-label={narrator.isPlaying ? t.audioDockPauseTitle : t.audioDockPlayTitle}
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#1d4d3d] text-[#fbf9f4] transition-colors hover:bg-[#14392c] disabled:cursor-not-allowed disabled:bg-[#cfc7b9] disabled:text-[#7c857f]"
+                  title={
+                    narrator.isPlaying
+                      ? t.audioDockPauseTitle
+                      : t.audioDockPlayTitle
+                  }
+                  aria-label={
+                    narrator.isPlaying
+                      ? t.audioDockPauseTitle
+                      : t.audioDockPlayTitle
+                  }
+                  style={
+                    narrator.hasAudioFile && !narrator.isLoading
+                      ? { backgroundColor: accent }
+                      : undefined
+                  }
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#111815] transition-all hover:brightness-105 disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-[#F5F3EE]/40"
                 >
                   {narrator.isLoading ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : narrator.isPlaying ? (
-                    <Pause className="h-3.5 w-3.5" />
+                    <Pause className="h-4 w-4" />
                   ) : (
-                    <Play className="ml-0.5 h-3.5 w-3.5" />
+                    <Play className="ml-0.5 h-4 w-4" />
                   )}
                 </button>
 
@@ -149,27 +180,35 @@ export function AudioControlDock({
                   disabled={!narrator.hasAudioFile}
                   title={t.audioDockReplayTitle}
                   aria-label={t.audioDockReplayTitle}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(26,34,29,0.14)] bg-[#f6f2ea] text-[#1a221d] transition-colors hover:bg-[#ebe4d7] disabled:cursor-not-allowed disabled:opacity-45"
+                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.08] text-[#F5F3EE] transition-colors hover:bg-white/[0.16] disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-4 w-4" />
                 </button>
 
                 <button
                   type="button"
                   id="audio-mute-btn"
                   onClick={narrator.toggleMute}
-                  title={narrator.isMuted ? t.audioDockUnmuteTitle : t.audioDockMuteTitle}
-                  aria-label={narrator.isMuted ? t.audioDockUnmuteTitle : t.audioDockMuteTitle}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+                  title={
                     narrator.isMuted
-                      ? "border-[#a83529]/30 bg-[#f7e6e3] text-[#a83529]"
-                      : "border-[rgba(26,34,29,0.14)] bg-[#f6f2ea] text-[#1a221d] hover:bg-[#ebe4d7]"
+                      ? t.audioDockUnmuteTitle
+                      : t.audioDockMuteTitle
+                  }
+                  aria-label={
+                    narrator.isMuted
+                      ? t.audioDockUnmuteTitle
+                      : t.audioDockMuteTitle
+                  }
+                  className={`flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+                    narrator.isMuted
+                      ? "border-red-400/50 bg-red-500/20 text-red-200"
+                      : "border-white/15 bg-white/[0.08] text-[#F5F3EE] hover:bg-white/[0.16]"
                   }`}
                 >
                   {narrator.isMuted ? (
-                    <VolumeX className="h-3.5 w-3.5" />
+                    <VolumeX className="h-4 w-4" />
                   ) : (
-                    <Volume2 className="h-3.5 w-3.5" />
+                    <Volume2 className="h-4 w-4" />
                   )}
                 </button>
               </>

@@ -1,83 +1,48 @@
 # Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12
 ## “Công nghệ số & Bảo tồn tri thức bản địa”
 
-Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) tích hợp **Three.js (`@react-three/fiber`, `@react-three/drei`)**, **thẻ NFC sa bàn**, **thuyết minh tự động song ngữ Việt – Anh**, và **Đấu trường Quizizz “CHINH PHỤC TRI THỨC BẢN ĐỊA”** kết nối **Cloudflare Pages Functions + Cloudflare D1**.
+Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) sử dụng **ảnh tư liệu sắc nét + `framer-motion` Scrollytelling** (không dùng Three.js/3D để tải siêu nhanh trên điện thoại), hỗ trợ **thẻ NFC sa bàn**, **thuyết minh ghi âm thật đa ngôn ngữ (`.mp3` / `.m4a`)**, **Từ điển Tiếng Mông (`/tieng-mong`)**, và **Đấu trường Giải đố (`/giai-do`)** lưu Bảng xếp hạng Top 50 trên **Cloudflare D1**.
 
 ---
 
-## 1. Khởi chạy cục bộ (Local Development)
+## 1. Khởi chạy & Xuất tĩnh
 
 ```bash
 npm install
 npm run dev
-```
-
-Build xuất tĩnh (tạo thư mục `out/`):
-
-```bash
 npm run build
 ```
+
+Cấu hình xuất tĩnh trong `next.config.mjs`: `output: "export"` và `images: { unoptimized: true }` (xuất ra thư mục `out/`).
 
 ---
 
-## 2. Triển khai Cloudflare Pages & Cloudflare D1 (Bảng xếp hạng Top 50)
+## 2. Triển khai Cloudflare (Workers Static Assets hoặc Pages) + D1
 
-### Bước A: Tạo cơ sở dữ liệu Cloudflare D1 và khởi tạo bảng `leaderboard`
-
-```bash
-npx wrangler d1 create stem-yen-minh-leaderboard
-```
-
-Sao chép `database_id` vào file `wrangler.toml`, sau đó chạy schema:
-
-```bash
-npx wrangler d1 execute stem-yen-minh-leaderboard --remote --file=./schema.sql
-```
-
-### Bước B: Cấu hình Cloudflare Pages từ GitHub
-
-- **Framework preset**: `Next.js (Static HTML Export)`
-- **Build command**: `npm run build`
-- **Build output directory**: `out`
-- **Node.js version**: `20` hoặc `22`
-- **D1 Database Binding** (Settings → Functions → D1 database bindings):
-  - **Variable name**: `DB`
-  - **D1 database**: `stem-yen-minh-leaderboard`
-
-Cloudflare Pages tự động triển khai `functions/api/leaderboard.ts` thành API:
-- `GET /api/leaderboard` — Lấy Top 50 người chơi (`score DESC, time_seconds ASC`).
-- `POST /api/leaderboard` — Lưu `{ name, score, total, time_seconds }`.
-
-### Chạy thử cục bộ cả trang tĩnh lẫn Cloudflare D1 + Functions:
-
-```bash
-npm run build
-npx wrangler d1 execute stem-yen-minh-leaderboard --local --file=./schema.sql
-npx wrangler pages dev out --d1 DB=stem-yen-minh-leaderboard
-```
+1. Tạo cơ sở dữ liệu D1 trên Cloudflare Dashboard (`Storage & Databases → D1 SQL Database`) và chạy SQL từ `schema.sql` trong tab **Console**.
+2. Điền đúng `name`, `database_name`, `database_id` trong `wrangler.toml`.
+3. Kết nối repo GitHub trên Cloudflare:
+   - **Build command**: `npm run build`
+   - **Deploy command**: `npx wrangler deploy` *(Workers Static Assets)* hoặc **Build output directory**: `out` *(Cloudflare Pages)*.
 
 ---
 
 ## 3. Liên kết thẻ NFC trên sa bàn
 
-| STT | Địa danh | Đường dẫn NFC |
-| --- | --- | --- |
-| 1 | Khu di tích lịch sử Tân Trào | `/?place=tan-trao` |
-| 2 | Núi đôi Quản Bạ | `/?place=quan-ba` |
-| 3 | Đồi thông Yên Minh | `/?place=yen-minh` |
-| 4 | Cột cờ Lũng Cú | `/?place=lung-cu` |
-| 5 | Dinh thự họ Vương – Nhà Vương | `/?place=nha-vuong` |
-| 6 | Ruộng bậc thang Hoàng Su Phì | `/?place=hoang-su-phi` |
+| STT | Địa danh | Đường dẫn NFC | Màu nền / Accent |
+| --- | --- | --- | --- |
+| 1 | Khu di tích lịch sử Tân Trào | `/?place=tan-trao` | `#13261C` / `#EAB308` |
+| 2 | Núi đôi Quản Bạ | `/?place=quan-ba` | `#0F292E` / `#38BDF8` |
+| 3 | Đồi thông Yên Minh | `/?place=yen-minh` | `#112A24` / `#34D399` |
+| 4 | Cột cờ Lũng Cú | `/?place=lung-cu` | `#2B1114` / `#FACC15` |
+| 5 | Dinh thự họ Vương – Nhà Vương | `/?place=nha-vuong` | `#1E2026` / `#D97706` |
+| 6 | Ruộng bậc thang Hoàng Su Phì | `/?place=hoang-su-phi` | `#291D12` / `#F59E0B` |
 
 ---
 
-## 4. Thay đổi chế độ hiển thị (`3d` / `png` / `360`) và ảnh PNG
+## 4. Thay ảnh & Thêm âm thanh ghi âm thật (`.mp3` / `.m4a`)
 
-Mở `data/landmarks.ts`, chỉnh `displayMode` (`'3d' | 'png' | '360'`) hoặc thay thế các file ảnh PNG trong `public/images/[slug].png`. Người dùng cũng có thể chuyển nhanh `3D` | `Ảnh 360°` | `PNG` ngay tại góc khung hình.
-
----
-
-## 5. Thêm file âm thanh thuyết minh đa ngôn ngữ (`.mp3` / `.m4a`)
-
-- Tiếng Việt: `public/audio/vi/[slug].mp3` (tự động thử `.m4a` nếu không có `.mp3`)
-- Tiếng Anh: `public/audio/en/[slug].mp3` (tự động thử `.m4a` nếu không có `.mp3`)
+- Ảnh 6 địa danh: đặt tại `public/images/[slug].png`.
+- File thuyết minh ghi âm thật (không dùng TTS):
+  - Tiếng Việt: `public/audio/vi/[slug].mp3` (tự động thử `.m4a` nếu 404).
+  - Tiếng Anh: `public/audio/en/[slug].mp3` (tự động thử `.m4a` nếu 404).

@@ -28,11 +28,11 @@ export const metadata: Metadata = {
   title:
     "Công nghệ số & Bảo tồn tri thức bản địa | STEM Khối 12 — THCS & THPT Yên Minh",
   description:
-    "Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12: Sa bàn số NFC tương tác 3D và thuyết minh tự động song ngữ Việt – Anh cho 6 địa danh di sản Tuyên Quang & Hà Giang.",
+    "Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12: Sa bàn NFC tương tác đa giác quan với ảnh di sản sắc nét, thuyết minh ghi âm song ngữ Việt – Anh, Từ điển Tiếng Mông và Đấu trường Giải đố.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f2ea",
+  themeColor: "#13261C",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -41,7 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnam.variable} ${lora.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-[#1d4d3d] selection:text-[#fbf9f4]">
+      <body className="min-h-full flex flex-col selection:bg-[#EAB308] selection:text-[#13261C]">
         <AppProvider>{children}</AppProvider>
       </body>
     </html>

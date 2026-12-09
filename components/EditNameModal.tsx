@@ -36,30 +36,32 @@ function EditNameDialog({
       role="dialog"
       aria-modal="true"
       aria-labelledby="edit-name-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#18221e]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
       onClick={onClose}
     >
       <div
-        className="animate-modal-reveal w-full max-w-md rounded-3xl border border-[rgba(26,34,29,0.16)] bg-[#fbf9f4] p-6 shadow-2xl sm:p-7"
+        className="animate-modal-reveal w-full max-w-md rounded-3xl border border-white/15 bg-[#122119]/95 p-6 text-[#F5F3EE] shadow-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="edit-name-modal-title"
-              className="font-serif text-xl font-semibold text-[#1a221d]"
+              className="font-serif text-xl font-semibold text-[#F5F3EE]"
             >
               {t.editNameTitle}
             </h2>
-            <p className="mt-1 text-sm text-[#526058]">{t.editNameDescription}</p>
+            <p className="mt-1 text-sm text-[#F5F3EE]/70">
+              {t.editNameDescription}
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label={t.cancelBtn}
-            className="rounded-full p-1.5 text-[#6c7770] transition-colors hover:bg-[#ebe4d7] hover:text-[#1a221d]"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-[#F5F3EE]/70 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4.5 w-4.5" />
           </button>
         </div>
 
@@ -72,13 +74,13 @@ function EditNameDialog({
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={t.enterNamePlaceholder}
-            className="w-full rounded-2xl border border-[rgba(26,34,29,0.2)] bg-white px-4 py-3 text-base text-[#1a221d] placeholder:text-[#8a948e] focus:border-[#1d4d3d] focus:outline-none focus:ring-2 focus:ring-[#1d4d3d]/20"
+            className="min-h-[48px] w-full rounded-2xl border border-white/20 bg-white/[0.08] px-4 py-3 text-base text-[#F5F3EE] placeholder:text-[#F5F3EE]/45 focus:border-[#EAB308] focus:outline-none focus:ring-2 focus:ring-[#EAB308]/25"
           />
           <div className="flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-full px-4 py-2 text-sm font-medium text-[#445049] transition-colors hover:bg-[#ebe4d7]"
+              className="min-h-[48px] rounded-full px-5 text-sm font-medium text-[#F5F3EE]/75 transition-colors hover:bg-white/10 hover:text-white"
             >
               {t.cancelBtn}
             </button>
@@ -86,10 +88,10 @@ function EditNameDialog({
               type="submit"
               id="edit-name-save-btn"
               disabled={!canSave}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition-colors ${
+              className={`min-h-[48px] rounded-full px-6 text-sm font-semibold transition-colors ${
                 canSave
-                  ? "bg-[#1d4d3d] text-[#fbf9f4] hover:bg-[#14392c]"
-                  : "cursor-not-allowed bg-[#dcd5c7] text-[#7a837d]"
+                  ? "bg-[#EAB308] text-[#111815] hover:bg-[#facc15]"
+                  : "cursor-not-allowed bg-white/10 text-[#F5F3EE]/40"
               }`}
             >
               {t.saveNameBtn}

@@ -1,38 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --bg-parchment: #f6f2ea;
-  --bg-elevated: #fbf9f4;
-  --bg-stone: #ebe4d7;
-  --bg-surface-dark: #18221e;
-  --ink-primary: #1a221d;
-  --ink-secondary: #445049;
-  --ink-muted: #6c7770;
-  --accent-pine: #1d4d3d;
-  --accent-pine-hover: #14392c;
-  --accent-pine-soft: #e3eee9;
-  --accent-vermilion: #a83529;
-  --accent-vermilion-soft: #f7e6e3;
-  --accent-ochre: #b07a2c;
-  --accent-ochre-soft: #f5ecd9;
-  --border-hairline: rgba(26, 34, 29, 0.11);
-  --border-strong: rgba(26, 34, 29, 0.22);
+  --bg-base: #13261c;
+  --ink-primary: #f5f3ee;
+  --ink-secondary: rgba(245, 243, 238, 0.78);
+  --ink-muted: rgba(245, 243, 238, 0.56);
+  --accent-active: #eab308;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(15, 23, 20, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.13);
 }
 
 @theme inline {
-  --color-parchment: var(--bg-parchment);
-  --color-elevated: var(--bg-elevated);
-  --color-stone: var(--bg-stone);
-  --color-ink: var(--ink-primary);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-ink-muted: var(--ink-muted);
-  --color-pine: var(--accent-pine);
-  --color-pine-hover: var(--accent-pine-hover);
-  --color-pine-soft: var(--accent-pine-soft);
-  --color-vermilion: var(--accent-vermilion);
-  --color-vermilion-soft: var(--accent-vermilion-soft);
-  --color-ochre: var(--accent-ochre);
-  --color-ochre-soft: var(--accent-ochre-soft);
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-lora), ui-serif, Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
@@ -40,39 +19,41 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: var(--bg-parchment);
+  background-color: var(--bg-base);
   color: var(--ink-primary);
 }
 
 body {
-  background-color: var(--bg-parchment);
-  background-image:
-    radial-gradient(ellipse 80% 55% at 12% 0%, rgba(29, 77, 61, 0.06), transparent 65%),
-    radial-gradient(ellipse 65% 45% at 88% 8%, rgba(176, 122, 44, 0.065), transparent 60%);
+  background-color: transparent;
   color: var(--ink-primary);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Editorial museum frame depth */
-.museum-card {
-  background-color: var(--bg-elevated);
-  border: 1px solid var(--border-hairline);
+/* Frosted dark glassmorphism surface */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow:
-    0 1px 2px rgba(26, 34, 29, 0.04),
-    0 12px 32px -12px rgba(26, 34, 29, 0.08);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 56px -22px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
-.museum-card-active {
-  background-color: var(--bg-elevated);
-  border: 1px solid rgba(29, 77, 61, 0.34);
-  box-shadow:
-    0 2px 6px rgba(29, 77, 61, 0.07),
-    0 20px 44px -16px rgba(26, 34, 29, 0.14);
+.glass-panel-subtle {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
-/* Custom audio range input */
+/* Custom audio progress range scrubber */
 input[type="range"].audio-scrubber {
   -webkit-appearance: none;
   appearance: none;
@@ -81,34 +62,34 @@ input[type="range"].audio-scrubber {
 }
 
 input[type="range"].audio-scrubber::-webkit-slider-runnable-track {
-  height: 4px;
+  height: 5px;
   border-radius: 9999px;
 }
 
 input[type="range"].audio-scrubber::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  height: 12px;
-  width: 12px;
+  height: 14px;
+  width: 14px;
   border-radius: 9999px;
-  background: var(--accent-pine);
-  border: 2px solid #fbf9f4;
-  box-shadow: 0 1px 4px rgba(26, 34, 29, 0.3);
-  margin-top: -4px;
+  background: #f5f3ee;
+  border: 2px solid #0e1714;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  margin-top: -4.5px;
   transition: transform 0.15s ease;
 }
 
 input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
-  transform: scale(1.2);
+  transform: scale(1.18);
 }
 
 input[type="range"].audio-scrubber::-moz-range-thumb {
-  height: 12px;
-  width: 12px;
+  height: 14px;
+  width: 14px;
   border-radius: 9999px;
-  background: var(--accent-pine);
-  border: 2px solid #fbf9f4;
-  box-shadow: 0 1px 4px rgba(26, 34, 29, 0.3);
+  background: #f5f3ee;
+  border: 2px solid #0e1714;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 
 /* Subtle modal entrance animation */
@@ -127,7 +108,7 @@ input[type="range"].audio-scrubber::-moz-range-thumb {
   animation: modalReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Subtle soundwave bar animation for active audio indicator */
+/* Soundwave bars for playing audio indicator */
 @keyframes eqPulse {
   0%,
   100% {

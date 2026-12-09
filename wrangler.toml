@@ -1,11 +1,14 @@
 name = "stem-yen-minh"
+main = "worker.ts"
 compatibility_date = "2026-01-01"
-pages_build_output_dir = "out"
+
+[assets]
+directory = "./out"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
 
 # Cloudflare D1 binding cho Bảng xếp hạng (/api/leaderboard)
-# Sau khi chạy: npx wrangler d1 create stem-yen-minh-leaderboard
-# Hãy thay database_id bên dưới bằng ID thực tế từ Cloudflare Dashboard / CLI
-# rồi chạy: npx wrangler d1 execute stem-yen-minh-leaderboard --remote --file=./schema.sql
+# Thay REPLACE_WITH_YOUR_D1_DATABASE_ID bằng Database ID từ Cloudflare Dashboard -> D1
 [[d1_databases]]
 binding = "DB"
 database_name = "stem-yen-minh-leaderboard"
