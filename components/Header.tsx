@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Award,
   BookOpenText,
   ChevronRight,
   Compass,
@@ -24,11 +25,13 @@ import type { Language } from "@/data/landmarks";
 interface HeaderProps {
   accentColor?: string;
   standaloneVietnamese?: boolean;
+  paperTheme?: boolean;
 }
 
 export function Header({
   accentColor = "#EAB308",
   standaloneVietnamese = false,
+  paperTheme = false,
 }: HeaderProps) {
   const pathname = usePathname();
   const {
@@ -99,7 +102,13 @@ export function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-white/12 bg-black/45 backdrop-blur-2xl">
+      <header
+        className={`sticky top-0 z-40 border-b backdrop-blur-2xl ${
+          paperTheme
+            ? "border-[#5C1D16]/18 bg-[#FAF6EE]/92 text-[#5C1D16]"
+            : "border-white/12 bg-black/45 text-[#F5F3EE]"
+        }`}
+      >
         <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-2.5 px-3.5 sm:h-[68px] sm:px-6 lg:px-8">
           {/* Brand Logo & Title */}
           <Link
@@ -110,10 +119,18 @@ export function Header({
           >
             <div
               style={{
-                borderColor: `${accentColor}58`,
-                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 20px -6px ${accentColor}66`,
+                borderColor: paperTheme
+                  ? "rgba(92,29,22,0.3)"
+                  : `${accentColor}58`,
+                boxShadow: paperTheme
+                  ? "0 4px 12px -4px rgba(92,29,22,0.22)"
+                  : `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 20px -6px ${accentColor}66`,
               }}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white/[0.08] text-[#F5F3EE] transition-transform duration-200 group-hover:scale-[1.04]"
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 group-hover:scale-[1.04] ${
+                paperTheme
+                  ? "bg-[#5C1D16] text-[#FAF6EE]"
+                  : "bg-white/[0.08] text-[#F5F3EE]"
+              }`}
             >
               <svg
                 width="21"
@@ -128,20 +145,33 @@ export function Header({
                   strokeWidth="1.65"
                   strokeLinejoin="round"
                 />
-                <circle cx="12" cy="5.5" r="1.7" fill={accentColor} />
+                <circle
+                  cx="12"
+                  cy="5.5"
+                  r="1.7"
+                  fill={paperTheme ? "#EAB308" : accentColor}
+                />
                 <path
                   d="M7.5 5.5H9.2M14.8 5.5H16.5"
-                  stroke={accentColor}
+                  stroke={paperTheme ? "#EAB308" : accentColor}
                   strokeWidth="1.5"
                   strokeLinecap="round"
                 />
               </svg>
             </div>
             <div className="min-w-0">
-              <p className="truncate font-serif text-sm font-semibold tracking-tight text-[#F5F3EE] sm:text-base">
+              <p
+                className={`truncate font-serif text-sm font-bold tracking-tight sm:text-base ${
+                  paperTheme ? "text-[#5C1D16]" : "text-[#F5F3EE]"
+                }`}
+              >
                 {t.schoolName}
               </p>
-              <p className="truncate text-[11px] font-medium text-[#F5F3EE]/65 sm:text-xs">
+              <p
+                className={`truncate text-[11px] font-medium sm:text-xs ${
+                  paperTheme ? "text-[#7A352A]/82" : "text-[#F5F3EE]/65"
+                }`}
+              >
                 {t.boothSubtitle}
               </p>
             </div>
@@ -169,13 +199,19 @@ export function Header({
               style={
                 isBgmActiveVisual
                   ? {
-                      borderColor: `${accentColor}66`,
-                      backgroundColor: `${accentColor}20`,
+                      borderColor: paperTheme ? "#8F2420" : `${accentColor}66`,
+                      backgroundColor: paperTheme
+                        ? "rgba(143, 36, 32, 0.12)"
+                        : `${accentColor}20`,
                     }
                   : undefined
               }
               className={`inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition-all ${
-                isBgmActiveVisual
+                paperTheme
+                  ? isBgmActiveVisual
+                    ? "text-[#5C1D16] shadow-xs"
+                    : "border-[#5C1D16]/22 bg-[#5C1D16]/[0.06] text-[#5C1D16]/80 hover:bg-[#5C1D16]/12"
+                  : isBgmActiveVisual
                   ? "text-[#F5F3EE] shadow-sm"
                   : "border-white/16 bg-white/[0.07] text-[#F5F3EE]/78 hover:border-white/30 hover:bg-white/[0.13] hover:text-white"
               }`}
@@ -183,7 +219,7 @@ export function Header({
               {bgmLoading ? (
                 <Loader2
                   className="h-4 w-4 animate-spin"
-                  style={{ color: accentColor }}
+                  style={{ color: paperTheme ? "#8F2420" : accentColor }}
                 />
               ) : isBgmActiveVisual ? (
                 <span
@@ -191,22 +227,33 @@ export function Header({
                   aria-hidden="true"
                 >
                   <span
-                    style={{ backgroundColor: accentColor }}
+                    style={{ backgroundColor: paperTheme ? "#8F2420" : accentColor }}
                     className="eq-bar h-3 w-[2.5px] rounded-full"
                   />
                   <span
-                    style={{ backgroundColor: accentColor }}
+                    style={{ backgroundColor: paperTheme ? "#8F2420" : accentColor }}
                     className="eq-bar eq-bar-delay-1 h-4 w-[2.5px] rounded-full"
                   />
                   <span
-                    style={{ backgroundColor: accentColor }}
+                    style={{ backgroundColor: paperTheme ? "#8F2420" : accentColor }}
                     className="eq-bar eq-bar-delay-2 h-2.5 w-[2.5px] rounded-full"
+                  />
+                  <span
+                    style={{ backgroundColor: paperTheme ? "#8F2420" : accentColor }}
+                    className="eq-bar eq-bar-delay-3 h-3.5 w-[2.5px] rounded-full"
                   />
                 </span>
               ) : bgmEnabled && !bgmMissing ? (
-                <Music className="h-4 w-4" style={{ color: accentColor }} />
+                <Music
+                  className="h-4 w-4"
+                  style={{ color: paperTheme ? "#8F2420" : accentColor }}
+                />
               ) : (
-                <VolumeX className="h-4 w-4 text-[#F5F3EE]/60" />
+                <VolumeX
+                  className={`h-4 w-4 ${
+                    paperTheme ? "text-[#5C1D16]/55" : "text-[#F5F3EE]/60"
+                  }`}
+                />
               )}
 
               <span className="hidden sm:inline">
@@ -230,15 +277,22 @@ export function Header({
               style={
                 isMenuOpen
                   ? {
-                      borderColor: `${accentColor}75`,
-                      backgroundColor: `${accentColor}24`,
+                      borderColor: paperTheme ? "#5C1D16" : `${accentColor}75`,
+                      backgroundColor: paperTheme
+                        ? "#5C1D16"
+                        : `${accentColor}24`,
+                      color: paperTheme ? "#FAF6EE" : undefined,
                     }
                   : undefined
               }
-              className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-full border px-3.5 text-xs font-semibold text-[#F5F3EE] transition-all sm:px-4 sm:text-sm ${
-                isMenuOpen
-                  ? "shadow-md"
-                  : "border-white/18 bg-white/[0.09] hover:border-white/34 hover:bg-white/[0.15]"
+              className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-full border px-3.5 text-xs font-semibold transition-all sm:px-4 sm:text-sm ${
+                paperTheme
+                  ? isMenuOpen
+                    ? "shadow-md"
+                    : "border-[#5C1D16]/25 bg-[#5C1D16] text-[#FAF6EE] hover:bg-[#74241C]"
+                  : isMenuOpen
+                  ? "text-[#F5F3EE] shadow-md"
+                  : "border-white/18 bg-white/[0.09] text-[#F5F3EE] hover:border-white/34 hover:bg-white/[0.15]"
               }`}
             >
               {/* Compact User Initial Avatar Badge */}
@@ -485,6 +539,33 @@ export function Header({
                           </span>
                         </div>
                         <ChevronRight className="h-4 w-4 shrink-0 text-[#EAB308] transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+
+                      {/* Instant Top 50 Leaderboard Shortcut (/giai-do#leaderboard-section) */}
+                      <Link
+                        href="/giai-do#leaderboard-section"
+                        id="header-leaderboard-nav-btn"
+                        onClick={() => setIsMenuOpen(false)}
+                        className="group flex min-h-[54px] items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-[#F5F3EE] transition-all hover:border-[#EAB308]/45 hover:bg-white/[0.09]"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAB308]/18 text-[#FACC15]">
+                            <Award className="h-4.5 w-4.5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {effectiveLang === "en"
+                                ? "View Top 50 Leaderboard"
+                                : "Xem Bảng xếp hạng ngay"}
+                            </span>
+                            <span className="block truncate text-[11px] text-[#F5F3EE]/62">
+                              {effectiveLang === "en"
+                                ? "Check rankings instantly without taking the quiz"
+                                : "Xem thứ hạng trực tiếp không cần làm bài trước"}
+                            </span>
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#F5F3EE]/45 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
                       </Link>
                     </nav>
                   </div>

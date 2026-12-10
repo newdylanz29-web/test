@@ -229,7 +229,7 @@ export function HmongIllustration({
         src={resolvedSrc}
         alt={alt}
         onError={() => setResolvedSrc(null)}
-        className="h-full w-full object-cover"
+        className="h-full w-full bg-[#F4ECDC] object-contain"
       />
     );
   }

@@ -13,7 +13,7 @@
 
 @theme inline {
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-serif: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -59,17 +59,22 @@ img {
 
 /* Frosted dark glassmorphism surface */
 .glass-panel {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.095) 0%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.145);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    0 24px 56px -22px rgba(0, 0, 0, 0.62);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 25px 50px -12px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Warm traditional printed card surface for /tieng-mong */
+.paper-card {
+  background: #fffdf8;
+  border: 1.5px solid rgba(92, 29, 22, 0.22);
+  box-shadow:
+    0 12px 32px -12px rgba(92, 29, 22, 0.16),
+    inset 0 0 0 3px rgba(200, 138, 25, 0.12);
 }
 
 .glass-panel-subtle {
@@ -182,9 +187,13 @@ input[type="range"].audio-scrubber::-moz-range-thumb {
 }
 
 .eq-bar-delay-1 {
-  animation-delay: 0.18s;
+  animation-delay: 0.16s;
 }
 
 .eq-bar-delay-2 {
-  animation-delay: 0.36s;
+  animation-delay: 0.32s;
+}
+
+.eq-bar-delay-3 {
+  animation-delay: 0.48s;
 }

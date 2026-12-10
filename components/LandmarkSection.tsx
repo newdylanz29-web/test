@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Volume2,
 } from "lucide-react";
+import { BrocadeDivider } from "@/components/BrocadeDivider";
 import { LandmarkPanoramaViewer } from "@/components/LandmarkPanoramaViewer";
 import { getUiCopy } from "@/data/i18n";
 import {
@@ -98,11 +99,11 @@ export function LandmarkSection({
       aria-labelledby={`landmark-title-${landmark.slug}`}
       animate={{ opacity: isActive ? 1 : 0.45 }}
       transition={{ duration: 0.55, ease: "easeOut" }}
-      className="scroll-mt-20 py-4 sm:py-7"
+      className="scroll-mt-36 py-4 sm:scroll-mt-40 sm:py-7"
     >
-      {/* 2 columns on desktop (Left: 360°/PNG viewer, Right: Glassmorphism card), stacked on mobile */}
+      {/* 2 columns on desktop (Left: PNG/360° viewer, Right: Glassmorphism card), stacked on mobile */}
       <div className="grid grid-cols-1 items-center gap-4 sm:gap-5 lg:grid-cols-[54fr_46fr] lg:gap-8">
-        {/* Left Column: 360° Default Panorama / PNG Frame with Framer Motion scale/opacity reveal */}
+        {/* Left Column: PNG Default / 360° Panorama Frame with Framer Motion scale/opacity reveal */}
         <motion.div
           initial={{ scale: 0.94, opacity: 0.4 }}
           whileInView={{ scale: 1, opacity: 1 }}
@@ -112,14 +113,16 @@ export function LandmarkSection({
           <LandmarkPanoramaViewer landmark={landmark} lang={lang} />
         </motion.div>
 
-        {/* Right Column: Glassmorphism Info Card with 80ms staggered text & controls */}
+        {/* Right Column: Premium Glassmorphism Info Card with Brocade Divider */}
         <motion.article
           initial="hidden"
           whileInView="visible"
           viewport={{ once: false, amount: 0.35 }}
           variants={textContainerVariants}
-          className="glass-panel flex flex-col justify-between space-y-4 rounded-[24px] p-4 sm:rounded-3xl sm:p-6"
+          className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md"
         >
+          <BrocadeDivider variant="dark" height={12} />
+          <div className="flex flex-col justify-between space-y-4 p-4 sm:p-6">
           <div className="space-y-4">
             {/* Stagger Item 1: Location & Active State */}
             <motion.div
@@ -289,6 +292,7 @@ export function LandmarkSection({
               </button>
             </div>
           </motion.div>
+          </div>
         </motion.article>
       </div>
     </motion.section>

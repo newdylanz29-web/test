@@ -44,7 +44,7 @@
 
 ## 3. Cấu trúc chính của Workspace
 
-- `app/page.tsx` → `components/JourneyExperience.tsx`, `LandmarkSection.tsx`, `LandmarkPanoramaViewer.tsx`, `Panorama360Canvas.tsx`, `LiquidLanguageSwitcher.tsx`, `WelcomeModal.tsx`, `EditNameModal.tsx`, `AudioControlDock.tsx`, `Header.tsx`.
+- `app/page.tsx` → `components/JourneyExperience.tsx`, `LandmarkSection.tsx`, `LandmarkPanoramaViewer.tsx`, `Panorama360Canvas.tsx`, `LiquidLanguageSwitcher.tsx`, `StationProgressBar.tsx`, `BrocadeDivider.tsx`, `SiteFooter.tsx`, `ClickParticleBurst.tsx`, `SiteProtection.tsx`, `WelcomeModal.tsx`, `EditNameModal.tsx`, `AudioControlDock.tsx`, `Header.tsx`.
 - `app/di-tich/[slug]/page.tsx` (`generateStaticParams()` cho 6 địa danh) → `components/LandmarkDetailView.tsx`.
 - `app/tieng-mong/page.tsx` & `app/tieng-mong/[id]/page.tsx` (`generateStaticParams()` cho `01`..`10`, `dynamicParams = false`) → `components/HmongPhraseDetail.tsx`, `HmongIllustration.tsx`.
 - `app/giai-do/page.tsx` → `components/QuizArena.tsx`, `LeaderboardTable.tsx`.
@@ -63,6 +63,17 @@
   - `public/audio/en/`: Đủ 6/6 file (`.m4a` / `.mp3`).
   - `public/audio/hmong/`: Đủ 6/6 file `.m4a`.
 - **Từ điển Tiếng Mông:**
-  - `public/audio/hmong-basic/`: Đã có `01`–`05`, `07`–`10` `.m4a` (còn thiếu `06.m4a`).
-  - `public/images/hmong-basic/`: Đã có `05.png`–`10.png` (còn thiếu `01.png`–`04.png`, hiện hiển thị SVG thổ cẩm fallback).
-- **Nhạc nền (`public/audio/bgm.mp3` hoặc `bgm.m4a`):** Chờ bổ sung file `.mp3` thật.
+  - `public/audio/hmong-basic/`: Đủ 10/10 file `01.m4a`–`10.m4a`.
+  - `public/images/hmong-basic/`: Đủ 10/10 ảnh chân dung `3:4` (`01.png`–`10.png`), hiển thị `aspect-[3/4]` + `object-contain` trên nền thẻ giấy kem `#FAF6EE` không bị cắt ảnh trên điện thoại.
+- **Nhạc nền (`public/audio/bgm.mp3`):** Đã có sẵn file thật (`~3 MB`), phát lặp êm dịu và auto-ducking khi có giọng đọc.
+
+---
+
+## 5. Hệ thống thiết kế & Tính năng nâng cao
+
+- **Font chính:** `Be Vietnam Pro` đồng bộ toàn trang (`app/layout.tsx`, `app/globals.css`) cho tiếng Việt & tiếng Mông sắc nét.
+- **Họa tiết bản địa:** `<BrocadeDivider />` (SVG thổ cẩm hình thoi, răng cưa đỏ trầm/chàm/vàng nghệ) ở đầu thẻ nội dung và chân trang `<SiteFooter />` (kèm dòng **Credit by Duy Lâm 12A1**).
+- **Hiệu ứng tương tác & Bảo vệ:** `<ClickParticleBurst />` bắn hạt thổ cẩm/công nghệ khi click toàn trang; `<SiteProtection />` chặn bôi đen, chuột phải & DevTools (giữ ngoại lệ cho ô nhập tên).
+- **Trang chủ & `/di-tich/[slug]`:** Thẻ kính mờ `bg-white/10 backdrop-blur-md border-white/15 rounded-3xl shadow-2xl`, thanh tiến độ 6 trạm `<StationProgressBar />`, và thanh audio dạng viên thuốc nổi (`AudioControlDock`) có 4 thanh sóng âm.
+- **Nhánh `/tieng-mong`:** Thẻ in truyền thống nền giấy kem `#FAF6EE`, viền thổ cẩm, chữ đỏ nâu `#5C1D16`, nút loa đỏ nâu/vàng đồng.
+- **Trang `/giai-do`:** 4 thẻ lựa chọn A/B/C/D nổi có huy hiệu chữ cái, nút **Xem bảng xếp hạng ngay** (trực tiếp + popup giữa bài), huy hiệu Vàng/Bạc/Đồng cho Top 1-2-3 và tự tô sáng dòng của `playerName`.

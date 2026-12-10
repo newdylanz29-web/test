@@ -11,10 +11,13 @@ import React, {
 import { useSearchParams } from "next/navigation";
 import { ArrowDown, Nfc } from "lucide-react";
 import { AudioControlDock } from "@/components/AudioControlDock";
+import { BrocadeDivider } from "@/components/BrocadeDivider";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import { LandmarkSection } from "@/components/LandmarkSection";
 import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
+import { SiteFooter } from "@/components/SiteFooter";
+import { StationProgressBar } from "@/components/StationProgressBar";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
@@ -237,7 +240,10 @@ export function JourneyExperience() {
       {/* pb-28 (>= pb-24) prevents fixed bottom audio dock from obscuring content */}
       <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 pb-28 pt-4 sm:px-6 sm:pt-8 lg:px-8">
         {/* Atmospheric Glassmorphism Exhibition Hero */}
-        <section className="glass-panel relative overflow-hidden rounded-[26px] px-4 py-6 sm:rounded-[30px] sm:px-9 sm:py-10">
+        <section className="relative overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md">
+          <BrocadeDivider variant="dark" height={14} />
+
+          <div className="relative px-4 py-6 sm:px-9 sm:py-9">
           <svg
             aria-hidden="true"
             viewBox="0 0 900 220"
@@ -385,10 +391,22 @@ export function JourneyExperience() {
               })}
             </nav>
           </div>
+          </div>
         </section>
 
+        {/* Sticky 6-Station Connected Progress Bar */}
+        <div className="sticky top-[68px] z-20 mt-5 sm:top-[74px] sm:mt-7">
+          <StationProgressBar
+            activeSlug={activeLandmark.slug}
+            lang={lang}
+            accentColor={activeLandmark.theme.accent}
+            mode="scroll"
+            onSelect={scrollToLandmark}
+          />
+        </div>
+
         {/* 6 Landmark Scrollytelling Sections */}
-        <div className="mt-6 space-y-5 sm:mt-11 sm:space-y-10">
+        <div className="mt-6 space-y-5 sm:mt-10 sm:space-y-10">
           {LANDMARKS.map((landmark) => {
             const isActive = landmark.slug === activeSlug;
 
@@ -413,13 +431,12 @@ export function JourneyExperience() {
           })}
         </div>
 
-        {/* Exhibition Footer */}
-        <footer className="mt-16 border-t border-white/12 pt-8 text-center">
-          <p className="font-serif text-sm font-semibold text-[#F5F3EE]">
-            {t.footerCredit}
-          </p>
-          <p className="mt-1 text-xs text-[#F5F3EE]/60">{t.footerSub}</p>
-        </footer>
+        {/* Exhibition Footer with Brocade Divider & Credit */}
+        <SiteFooter
+          lang={lang}
+          variant="dark"
+          accentColor={activeLandmark.theme.accent}
+        />
       </main>
 
       <AudioControlDock

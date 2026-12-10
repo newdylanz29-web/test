@@ -16,10 +16,13 @@ import {
   Volume2,
 } from "lucide-react";
 import { AudioControlDock } from "@/components/AudioControlDock";
+import { BrocadeDivider } from "@/components/BrocadeDivider";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import { LandmarkPanoramaViewer } from "@/components/LandmarkPanoramaViewer";
 import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
+import { SiteFooter } from "@/components/SiteFooter";
+import { StationProgressBar } from "@/components/StationProgressBar";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
@@ -197,9 +200,19 @@ export function LandmarkDetailView({
           />
         </motion.div>
 
+        {/* 6-Station Connected Progress Bar */}
+        <div className="mb-5">
+          <StationProgressBar
+            activeSlug={landmark.slug}
+            lang={lang}
+            accentColor={accent}
+            mode="link"
+          />
+        </div>
+
         {/* Main 2-Column Landmark Showcase (Desktop 54/46, Stacked Mobile) */}
         <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[54fr_46fr] lg:gap-7">
-          {/* Left: 360° Default Panorama + PNG Mode Switcher */}
+          {/* Left: PNG Default + 360° Panorama Mode Switcher */}
           <motion.div
             initial={{ scale: 0.94, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
@@ -208,13 +221,15 @@ export function LandmarkDetailView({
             <LandmarkPanoramaViewer landmark={landmark} lang={lang} />
           </motion.div>
 
-          {/* Right: Glassmorphism Information Card */}
+          {/* Right: Premium Glassmorphism Information Card with Brocade Divider */}
           <motion.article
             initial="hidden"
             animate="visible"
             variants={cardContainerVariants}
-            className="glass-panel flex flex-col justify-between space-y-4 rounded-3xl p-5 sm:p-6"
+            className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md"
           >
+            <BrocadeDivider variant="dark" height={12} />
+            <div className="flex flex-col justify-between space-y-4 p-5 sm:p-6">
             {/* Prominent One-Tap Autoplay Fallback Button at TOP of Content Card for QR Mobile Tabs */}
             {narrator.needsInteraction && narrator.hasAudioFile && (
               <motion.div variants={cardItemVariants}>
@@ -376,6 +391,7 @@ export function LandmarkDetailView({
                 </button>
               </div>
             </motion.div>
+            </div>
           </motion.article>
         </div>
 
@@ -435,6 +451,8 @@ export function LandmarkDetailView({
             />
           </Link>
         </nav>
+
+        <SiteFooter lang={lang} variant="dark" accentColor={accent} />
       </main>
 
       <AudioControlDock

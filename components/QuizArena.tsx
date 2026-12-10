@@ -19,14 +19,17 @@ import {
   Sparkles,
   Trophy,
   UserRound,
+  X,
   XCircle,
 } from "lucide-react";
+import { BrocadeDivider } from "@/components/BrocadeDivider";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import {
   LeaderboardTable,
   type LeaderboardEntry,
 } from "@/components/LeaderboardTable";
+import { SiteFooter } from "@/components/SiteFooter";
 import { useAppContext } from "@/context/AppContext";
 import { QUIZ_QUESTIONS } from "@/data/quizQuestions";
 
@@ -56,6 +59,7 @@ export function QuizArena() {
   const [score, setScore] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [showReview, setShowReview] = useState(false);
+  const [isLeaderboardModalOpen, setIsLeaderboardModalOpen] = useState(false);
 
   const startTimestampRef = useRef<number | null>(null);
   const hasSubmittedRunRef = useRef<boolean>(false);
@@ -283,6 +287,20 @@ export function QuizArena() {
       ? "Cố lên! Hãy khám phá thêm 6 địa danh rồi thử lại nhé"
       : "Nice effort! Explore the 6 landmarks and try again";
 
+  const handleViewLeaderboardNow = useCallback(() => {
+    void fetchLeaderboard();
+    if (phase === "playing") {
+      setIsLeaderboardModalOpen(true);
+      return;
+    }
+    const el = document.getElementById("leaderboard-section");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      setIsLeaderboardModalOpen(true);
+    }
+  }, [fetchLeaderboard, phase]);
+
   const activeRankPosition =
     highlightedEntryId !== null
       ? leaderboard.findIndex((item) => item.id === highlightedEntryId) + 1
@@ -303,43 +321,61 @@ export function QuizArena() {
       <Header accentColor="#EAB308" />
       <EditNameModal />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 py-6 sm:px-6 sm:py-9 lg:px-8">
         {/* Arena Title Banner */}
-        <section className="glass-panel rounded-[28px] px-6 py-7 sm:px-9 sm:py-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <section className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md">
+          <BrocadeDivider variant="dark" height={14} />
+
+          <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-9 sm:py-8">
             <div className="max-w-2xl">
-              <p className="font-mono text-xs font-medium uppercase tracking-[0.15em] text-[#EAB308]">
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.15em] text-[#EAB308]">
                 {isVi
                   ? "Đấu trường Quizizz · Gian hàng STEM Khối 12"
                   : "Quizizz Arena · Grade 12 STEM Booth"}
               </p>
-              <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#F5F3EE] sm:text-3xl lg:text-[34px]">
+              <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#F5F3EE] sm:text-3xl lg:text-[34px]">
                 {isVi
                   ? "CHINH PHỤC TRI THỨC BẢN ĐỊA"
                   : "CONQUER INDIGENOUS KNOWLEDGE"}
               </h1>
-              <p className="mt-2 text-sm leading-relaxed text-[#F5F3EE]/78 sm:text-base">
+              <p className="mt-2 text-sm leading-relaxed text-[#F5F3EE]/80 sm:text-base">
                 {isVi
                   ? "15 câu hỏi trắc nghiệm về 6 địa danh di sản, dược liệu vùng cao, cảnh báo sạt lở và công nghệ NFC. Không cần đăng nhập — nhập tên và tranh tài trên Bảng xếp hạng Top 50!"
                   : "15 multiple-choice questions spanning 6 heritage landmarks, medicinal plants, landslide science, and NFC physics. No login required — enter your name and compete on the Top 50 Leaderboard!"}
               </p>
             </div>
 
-            <Link
-              href="/"
-              id="quiz-back-diorama-link"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/16 bg-white/[0.08] px-5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:bg-white/[0.16]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              <span>{isVi ? "Về hành trình 6 địa danh" : "Back to Landmarks"}</span>
-            </Link>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <button
+                type="button"
+                id="quiz-view-leaderboard-now-btn"
+                onClick={handleViewLeaderboardNow}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#EAB308] px-5 text-sm font-bold text-[#111815] shadow-md transition-all hover:bg-[#facc15] active:scale-[0.98]"
+              >
+                <Trophy className="h-4 w-4" />
+                <span>
+                  {isVi ? "Xem bảng xếp hạng ngay" : "View Leaderboard Now"}
+                </span>
+              </button>
+
+              <Link
+                href="/"
+                id="quiz-back-diorama-link"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/18 bg-white/[0.08] px-5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:bg-white/[0.16]"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>{isVi ? "Về hành trình 6 địa danh" : "Back to Landmarks"}</span>
+              </Link>
+            </div>
           </div>
         </section>
 
         {/* PHASE 1: LOBBY */}
         {phase === "lobby" && (
           <div className="mt-7 grid grid-cols-1 items-start gap-7 lg:grid-cols-[1.05fr_1.15fr]">
-            <div className="glass-panel rounded-[26px] p-6 sm:p-7">
+            <div className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md">
+              <BrocadeDivider variant="dark" height={12} />
+              <div className="p-5 sm:p-7">
               {hydrated && !playerName ? (
                 <form onSubmit={handleInlineNameSubmit} className="space-y-5">
                   <div className="flex items-start gap-3">
@@ -394,13 +430,26 @@ export function QuizArena() {
                   <button
                     type="submit"
                     id="quiz-direct-start-btn"
-                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-6 py-3.5 text-base font-semibold text-[#111815] shadow-md transition-colors hover:bg-[#facc15]"
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-6 py-3.5 text-base font-bold text-[#111815] shadow-md transition-colors hover:bg-[#facc15]"
                   >
                     <Play className="h-4.5 w-4.5 fill-current" />
                     <span>
                       {isVi
                         ? "Lưu tên & Bắt đầu thi đấu (15 câu)"
                         : "Save Name & Start Quiz (15 Questions)"}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleViewLeaderboardNow}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/18 bg-white/[0.06] px-5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[#EAB308]/45 hover:bg-white/[0.12]"
+                  >
+                    <Trophy className="h-4 w-4 text-[#EAB308]" />
+                    <span>
+                      {isVi
+                        ? "Xem bảng xếp hạng Top 50 ngay"
+                        : "Jump to Top 50 Leaderboard"}
                     </span>
                   </button>
                 </form>
@@ -466,15 +515,29 @@ export function QuizArena() {
                     id="quiz-start-btn"
                     disabled={!hydrated || !playerName}
                     onClick={beginQuizRun}
-                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-6 py-4 text-base font-semibold text-[#111815] shadow-md transition-all hover:bg-[#facc15] active:scale-[0.99] disabled:opacity-50"
+                    className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EAB308] px-6 py-4 text-base font-bold text-[#111815] shadow-md transition-all hover:bg-[#facc15] active:scale-[0.99] disabled:opacity-50"
                   >
                     <Play className="h-4.5 w-4.5 fill-current" />
                     <span>
                       {isVi ? "Bắt đầu thi đấu ngay" : "Start Quiz Challenge"}
                     </span>
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={handleViewLeaderboardNow}
+                    className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-white/18 bg-white/[0.06] px-5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[#EAB308]/45 hover:bg-white/[0.12]"
+                  >
+                    <Trophy className="h-4 w-4 text-[#EAB308]" />
+                    <span>
+                      {isVi
+                        ? "Xem bảng xếp hạng Top 50 ngay"
+                        : "Jump to Top 50 Leaderboard"}
+                    </span>
+                  </button>
                 </div>
               )}
+              </div>
             </div>
 
             <LeaderboardTable
@@ -483,6 +546,7 @@ export function QuizArena() {
               isLoading={isLoadingBoard}
               errorMessage={boardError}
               highlightedId={highlightedEntryId}
+              currentPlayerName={playerName}
               onRefresh={() => void fetchLeaderboard()}
             />
           </div>
@@ -552,13 +616,16 @@ export function QuizArena() {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              className="glass-panel rounded-[28px] p-5 sm:p-8"
+              className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md"
             >
+              <BrocadeDivider variant="dark" height={12} />
+
+              <div className="p-5 sm:p-8">
               <div className="flex items-start gap-3">
                 <HelpCircle className="mt-1 h-5 w-5 shrink-0 text-[#EAB308]" />
                 <h2
                   id="quiz-question-text"
-                  className="font-serif text-xl font-semibold leading-snug text-[#F5F3EE] sm:text-2xl"
+                  className="text-xl font-bold leading-snug text-[#F5F3EE] sm:text-2xl"
                 >
                   {isVi
                     ? `Câu ${currentQuestion.id}: ${currentQuestion.question_vi}`
@@ -566,7 +633,8 @@ export function QuizArena() {
                 </h2>
               </div>
 
-              <div className="mt-6 grid grid-cols-1 gap-3">
+              {/* 4 Elevated Floating Answer Cards (A / B / C / D) */}
+              <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {(isVi
                   ? currentQuestion.options_vi
                   : currentQuestion.options_en
@@ -575,23 +643,23 @@ export function QuizArena() {
                   const isSelectedOpt = idx === selectedOption;
 
                   let buttonStyle =
-                    "border-white/15 bg-white/[0.05] text-[#F5F3EE] hover:border-[#EAB308]/75 hover:bg-white/[0.11] cursor-pointer";
+                    "border-white/18 bg-white/[0.08] text-[#F5F3EE] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.65)] hover:-translate-y-0.5 hover:border-[#EAB308]/80 hover:bg-white/[0.14] hover:shadow-[0_18px_36px_-14px_rgba(234,179,8,0.3)] cursor-pointer active:translate-y-0";
                   let badgeStyle =
-                    "bg-white/12 text-[#F5F3EE]/85 group-hover:bg-[#EAB308] group-hover:text-[#111815]";
+                    "border border-[#EAB308]/40 bg-[#EAB308]/16 text-[#FACC15] group-hover:bg-[#EAB308] group-hover:text-[#111815] group-hover:border-[#EAB308]";
 
                   if (isAnswered) {
                     if (isCorrectOpt) {
                       buttonStyle =
-                        "border-[#22C55E] bg-[#16A34A]/25 text-[#DCFCE7] shadow-xs cursor-default";
-                      badgeStyle = "bg-[#22C55E] text-[#052E16]";
+                        "border-[#22C55E] bg-[#16A34A]/28 text-[#DCFCE7] shadow-[0_12px_28px_-12px_rgba(34,197,94,0.45)] cursor-default";
+                      badgeStyle = "border border-[#4ADE80] bg-[#22C55E] text-[#052E16]";
                     } else if (isSelectedOpt && !isCorrectOpt) {
                       buttonStyle =
-                        "border-[#EF4444] bg-[#DC2626]/25 text-[#FEE2E2] shadow-xs cursor-default";
-                      badgeStyle = "bg-[#EF4444] text-white";
+                        "border-[#EF4444] bg-[#DC2626]/28 text-[#FEE2E2] shadow-[0_12px_28px_-12px_rgba(239,68,68,0.4)] cursor-default";
+                      badgeStyle = "border border-[#F87171] bg-[#EF4444] text-white";
                     } else {
                       buttonStyle =
-                        "border-white/8 bg-white/[0.02] text-[#F5F3EE]/45 opacity-60 cursor-default";
-                      badgeStyle = "bg-white/8 text-[#F5F3EE]/45";
+                        "border-white/8 bg-white/[0.03] text-[#F5F3EE]/45 opacity-55 cursor-default";
+                      badgeStyle = "border border-white/10 bg-white/8 text-[#F5F3EE]/45";
                     }
                   }
 
@@ -602,15 +670,15 @@ export function QuizArena() {
                       id={`quiz-option-${idx}`}
                       disabled={isAnswered}
                       onClick={() => handleSelectOption(idx)}
-                      className={`group flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all sm:px-5 sm:py-4 ${buttonStyle}`}
+                      className={`group flex min-h-[64px] w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3.5 text-left transition-all duration-200 sm:px-5 sm:py-4 ${buttonStyle}`}
                     >
                       <div className="flex items-center gap-3.5">
                         <span
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-mono text-xs font-bold transition-colors ${badgeStyle}`}
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-mono text-sm font-extrabold shadow-xs transition-colors ${badgeStyle}`}
                         >
                           {OPTION_LETTERS[idx]}
                         </span>
-                        <span className="text-sm font-medium leading-snug sm:text-base">
+                        <span className="text-sm font-semibold leading-snug sm:text-[15px]">
                           {optionText}
                         </span>
                       </div>
@@ -670,6 +738,7 @@ export function QuizArena() {
                   </div>
                 </div>
               )}
+              </div>
             </motion.article>
           </section>
         )}
@@ -677,7 +746,8 @@ export function QuizArena() {
         {/* PHASE 3: COMPLETION SUMMARY + TOP 50 LEADERBOARD */}
         {phase === "finished" && (
           <div id="quiz-result-screen" className="mt-7 space-y-7">
-            <section className="glass-panel overflow-hidden rounded-[28px]">
+            <section className="overflow-hidden rounded-3xl border border-white/15 bg-white/10 shadow-2xl backdrop-blur-md">
+              <BrocadeDivider variant="dark" height={14} />
               <div className="border-b border-white/12 bg-white/[0.05] px-6 py-7 sm:px-9">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
@@ -883,11 +953,52 @@ export function QuizArena() {
               isLoading={isLoadingBoard}
               errorMessage={boardError}
               highlightedId={highlightedEntryId}
+              currentPlayerName={playerName || inlineName}
               onRefresh={() => void fetchLeaderboard()}
             />
           </div>
         )}
+
+        <SiteFooter lang={lang} variant="dark" accentColor="#EAB308" />
       </main>
+
+      {/* Instant Leaderboard Modal (allows checking Top 50 anytime even mid-quiz) */}
+      {isLeaderboardModalOpen && (
+        <div
+          id="quiz-leaderboard-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isVi ? "Bảng xếp hạng Top 50" : "Top 50 Leaderboard"}
+          onClick={() => setIsLeaderboardModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-md sm:p-5"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-modal-reveal relative max-h-[88dvh] w-full max-w-3xl overflow-y-auto rounded-3xl"
+          >
+            <div className="mb-2.5 flex justify-end">
+              <button
+                type="button"
+                id="quiz-leaderboard-modal-close"
+                onClick={() => setIsLeaderboardModalOpen(false)}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-4 text-xs font-semibold text-[#F5F3EE] backdrop-blur-md hover:bg-black/90"
+              >
+                <X className="h-4 w-4" />
+                <span>{isVi ? "Đóng bảng xếp hạng" : "Close Leaderboard"}</span>
+              </button>
+            </div>
+            <LeaderboardTable
+              entries={leaderboard}
+              lang={lang}
+              isLoading={isLoadingBoard}
+              errorMessage={boardError}
+              highlightedId={highlightedEntryId}
+              currentPlayerName={playerName || inlineName}
+              onRefresh={() => void fetchLeaderboard()}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
