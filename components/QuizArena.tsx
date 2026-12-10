@@ -8,7 +8,7 @@ import React, {
   useState,
 } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -20,6 +20,7 @@ import {
   HelpCircle,
   Lightbulb,
   Loader2,
+  Lock,
   PencilLine,
   Play,
   RotateCcw,
@@ -29,6 +30,10 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import {
+  AdminLoginModal,
+  readStoredAdminKey,
+} from "@/components/AdminLoginModal";
 import { BrocadeDivider } from "@/components/BrocadeDivider";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
@@ -53,12 +58,14 @@ function formatClock(seconds: number): string {
 }
 
 function StandardQuizArena() {
+  const router = useRouter();
   const { playerName, lang, hydrated, setPlayerName, openEditName } =
     useAppContext();
   const isVi = lang !== "en";
 
   const [inlineName, setInlineName] = useState("");
   const [nameError, setNameError] = useState(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   const [phase, setPhase] = useState<ArenaPhase>("lobby");
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -365,6 +372,22 @@ function StandardQuizArena() {
                 <span>
                   {isVi ? "Xem bảng xếp hạng ngay" : "View Leaderboard Now"}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                id="quiz-admin-login-btn"
+                onClick={() => {
+                  if (readStoredAdminKey()) {
+                    router.push("/giai-do?tv=1");
+                  } else {
+                    setIsAdminModalOpen(true);
+                  }
+                }}
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/18 bg-white/[0.08] px-4 text-sm font-semibold text-[#F5F3EE] transition-colors hover:border-[#EAB308]/55 hover:bg-white/[0.15]"
+              >
+                <Lock className="h-4 w-4 text-[#EAB308]" />
+                <span>{isVi ? "Đăng nhập Admin" : "Admin Login"}</span>
               </button>
 
               <Link
@@ -1008,6 +1031,14 @@ function StandardQuizArena() {
           </div>
         </div>
       )}
+      <AdminLoginModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        onSuccess={() => {
+          setIsAdminModalOpen(false);
+          router.push("/giai-do?tv=1");
+        }}
+      />
     </div>
   );
 }

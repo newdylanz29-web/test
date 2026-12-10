@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Award,
@@ -11,6 +11,7 @@ import {
   Compass,
   Globe2,
   Loader2,
+  Lock,
   Music,
   PencilLine,
   ScanLine,
@@ -19,6 +20,10 @@ import {
   User,
   VolumeX,
 } from "lucide-react";
+import {
+  AdminLoginModal,
+  readStoredAdminKey,
+} from "@/components/AdminLoginModal";
 import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
@@ -36,6 +41,7 @@ export function Header({
   paperTheme = false,
 }: HeaderProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const {
     playerName,
     lang,
@@ -54,6 +60,7 @@ export function Header({
   } = useAppContext();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
   const effectiveLang = standaloneVietnamese ? "vi" : lang;
   const t = getUiCopy(effectiveLang);
@@ -91,6 +98,15 @@ export function Header({
   const handleOpenEditName = () => {
     setIsMenuOpen(false);
     openEditName();
+  };
+
+  const handleOpenAdminTv = () => {
+    setIsMenuOpen(false);
+    if (readStoredAdminKey()) {
+      router.push("/giai-do?tv=1");
+      return;
+    }
+    setIsAdminModalOpen(true);
   };
 
   const userInitial =
@@ -765,6 +781,29 @@ export function Header({
                         />
                       </span>
                     </button>
+
+                    {/* Admin Login -> TV Gold Board */}
+                    <button
+                      type="button"
+                      id="menu-admin-login-btn"
+                      onClick={handleOpenAdminTv}
+                      className="flex min-h-[50px] w-full items-center justify-between gap-3 rounded-2xl border border-[#EAB308]/25 bg-[#EAB308]/[0.07] px-3.5 py-2.5 text-left transition-colors hover:border-[#EAB308]/55 hover:bg-[#EAB308]/16"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAB308]/20 text-[#FACC15]">
+                          <Lock className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-[#F5F3EE]">
+                            Đăng nhập Admin
+                          </span>
+                          <span className="block truncate text-[11px] text-[#F5F3EE]/62">
+                            Mở Màn hình TV trình chiếu &amp; điều khiển Bảng vàng
+                          </span>
+                        </span>
+                      </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-[#EAB308]" />
+                    </button>
                   </div>
                 </div>
               </motion.div>
@@ -772,6 +811,15 @@ export function Header({
           </div>
         )}
       </AnimatePresence>
+
+      <AdminLoginModal
+        isOpen={isAdminModalOpen}
+        onClose={() => setIsAdminModalOpen(false)}
+        onSuccess={() => {
+          setIsAdminModalOpen(false);
+          router.push("/giai-do?tv=1");
+        }}
+      />
     </>
   );
 }
