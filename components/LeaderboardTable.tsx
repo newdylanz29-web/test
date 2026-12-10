@@ -32,12 +32,13 @@ interface LeaderboardTableProps {
 }
 
 function formatDuration(seconds: number, lang: Language): string {
+  const isVi = lang !== "en";
   if (seconds < 60) {
-    return lang === "vi" ? `${seconds} giây` : `${seconds}s`;
+    return isVi ? `${seconds} giây` : `${seconds}s`;
   }
   const mins = Math.floor(seconds / 60);
   const rem = seconds % 60;
-  if (lang === "vi") {
+  if (isVi) {
     return `${mins}p ${rem}s (${seconds}s)`;
   }
   return `${mins}m ${rem}s (${seconds}s)`;
@@ -49,7 +50,7 @@ function formatTimestamp(raw: string, lang: Language): string {
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) return raw;
 
-  return new Intl.DateTimeFormat(lang === "vi" ? "vi-VN" : "en-US", {
+  return new Intl.DateTimeFormat(lang !== "en" ? "vi-VN" : "en-US", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",
@@ -65,7 +66,7 @@ export function LeaderboardTable({
   highlightedId,
   onRefresh,
 }: LeaderboardTableProps) {
-  const isVi = lang === "vi";
+  const isVi = lang !== "en";
 
   return (
     <section

@@ -44,7 +44,7 @@ function formatClock(seconds: number): string {
 export function QuizArena() {
   const { playerName, lang, hydrated, setPlayerName, openEditName } =
     useAppContext();
-  const isVi = lang === "vi";
+  const isVi = lang !== "en";
 
   const [inlineName, setInlineName] = useState("");
   const [nameError, setNameError] = useState(false);

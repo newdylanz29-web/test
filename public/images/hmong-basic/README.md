@@ -1,6 +1,6 @@
 # Ảnh minh họa Từ điển Tiếng Mông (10 câu cơ bản)
 
-Đặt ảnh minh họa hành động theo đúng mã từ `01` đến `10` (ưu tiên `.png`, tự động fallback `.jpg` hoặc `.webp`):
+Đặt ảnh minh họa hành động theo đúng mã từ `01` đến `10` (hệ thống tự động dò lần lượt `.png` → `.jpg` → `.jpeg` → `.webp`):
 
 - `01.png` — Nyob zoo (Xin chào / Chào bạn)
 - `02.png` — Ua tsaug ntau (Cảm ơn rất nhiều)

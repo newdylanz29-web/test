@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import type { HmongPhraseId } from "@/data/hmongPhrases";
 
-const IMAGE_EXTENSIONS = ["png", "jpg", "webp"] as const;
+const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp"] as const;
 
 interface HmongIllustrationProps {
   id: HmongPhraseId;
@@ -13,8 +13,8 @@ interface HmongIllustrationProps {
 
 /**
  * Curated cultural fallback SVG artwork inspired by Hmong brocade (thổ cẩm)
- * and highland daily life, displayed cleanly when /images/hmong-basic/[id].{png,jpg,webp}
- * has not been placed into public/images/hmong-basic/ yet.
+ * and highland daily life, displayed cleanly with a clear file-placement hint
+ * when /images/hmong-basic/[id].{png,jpg,jpeg,webp} is not yet present.
  */
 function FallbackArtwork({
   id,
@@ -158,19 +158,23 @@ function FallbackArtwork({
         {renderGlyph()}
       </svg>
 
-      {!compact && (
-        <span className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/15 bg-black/45 px-3 py-1 font-mono text-[11px] text-[#F5F3EE]/70 backdrop-blur-sm">
-          /images/hmong-basic/{id}.png
-        </span>
-      )}
+      <span
+        className={`absolute bottom-3 left-1/2 max-w-[92%] -translate-x-1/2 truncate rounded-full border border-white/15 bg-black/52 px-3 py-1 font-mono text-[#F5F3EE]/78 backdrop-blur-sm ${
+          compact ? "text-[10px]" : "text-[11px]"
+        }`}
+      >
+        {compact
+          ? `/images/hmong-basic/${id}.png`
+          : `Đặt ảnh tại /images/hmong-basic/${id}.png`}
+      </span>
     </div>
   );
 }
 
 /**
- * Loads /images/hmong-basic/[id].png with automatic fallback to .jpg -> .webp,
- * and falls back cleanly to a curated Hmong brocade SVG illustration when no
- * custom file is present yet.
+ * Loads /images/hmong-basic/[id].png with automatic fallback to .jpg -> .jpeg -> .webp,
+ * and falls back cleanly to a curated Hmong brocade SVG illustration + placement hint
+ * when no custom file is present yet.
  */
 export function HmongIllustration({
   id,

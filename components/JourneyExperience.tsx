@@ -19,6 +19,7 @@ import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
 import {
   getLandmarkBySlug,
+  getLandmarkName,
   isValidLandmarkSlug,
   LANDMARKS,
   type LandmarkSlug,
@@ -285,7 +286,7 @@ export function JourneyExperience() {
                   style={{ color: activeLandmark.theme.accent }}
                   className="font-semibold"
                 >
-                  {lang === "vi" ? nfcLandmark.name_vi : nfcLandmark.name_en}
+                  {getLandmarkName(nfcLandmark, lang)}
                 </strong>
               </div>
             )}
@@ -307,9 +308,10 @@ export function JourneyExperience() {
             >
               {LANDMARKS.map((item) => {
                 const isCurrent = item.slug === activeSlug;
-                const shortLabel = (
-                  lang === "vi" ? item.name_vi : item.name_en
-                ).replace(/^\d+\.\s*/, "");
+                const shortLabel = getLandmarkName(item, lang).replace(
+                  /^\d+\.\s*/,
+                  ""
+                );
 
                 return (
                   <button

@@ -91,13 +91,13 @@ export function WelcomeModal() {
               <Globe2 className="h-4 w-4 text-[#EAB308]" />
               <span>{t.chooseLanguage}</span>
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               <button
                 type="button"
                 id="welcome-lang-vi"
                 onClick={() => setLang("vi")}
                 aria-pressed={lang === "vi"}
-                className={`flex min-h-[56px] flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-all ${
+                className={`flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   lang === "vi"
                     ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
                     : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
@@ -114,7 +114,7 @@ export function WelcomeModal() {
                 id="welcome-lang-en"
                 onClick={() => setLang("en")}
                 aria-pressed={lang === "en"}
-                className={`flex min-h-[56px] flex-col items-start justify-center rounded-2xl border px-4 py-3 text-left transition-all ${
+                className={`flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
                   lang === "en"
                     ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
                     : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
@@ -124,6 +124,25 @@ export function WelcomeModal() {
                   EN
                 </span>
                 <span className="mt-0.5 text-sm font-semibold">English</span>
+              </button>
+
+              <button
+                type="button"
+                id="welcome-lang-hmong"
+                onClick={() => setLang("hmong")}
+                aria-pressed={lang === "hmong"}
+                className={`col-span-2 flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all sm:col-span-1 ${
+                  lang === "hmong"
+                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
+                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
+                }`}
+              >
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
+                  Hmoob
+                </span>
+                <span className="mt-0.5 text-[13px] font-semibold leading-tight">
+                  Lug Hmoob (Tiếng Mông)
+                </span>
               </button>
             </div>
           </div>

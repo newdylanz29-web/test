@@ -22,11 +22,17 @@ export function Header({
   standaloneVietnamese = false,
 }: HeaderProps) {
   const pathname = usePathname();
-  const { playerName, lang, hydrated, setLang, openEditName } = useAppContext();
+  const { playerName, lang, hydrated, setLang, unlockAudio, openEditName } =
+    useAppContext();
   const effectiveLang = standaloneVietnamese ? "vi" : lang;
   const t = getUiCopy(effectiveLang);
   const isQuizPage = pathname?.startsWith("/giai-do");
   const isDictPage = pathname?.startsWith("/tieng-mong");
+
+  const handleSelectLang = (nextLang: "vi" | "en" | "hmong") => {
+    setLang(nextLang);
+    unlockAudio();
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/12 bg-black/40 backdrop-blur-xl">
@@ -74,7 +80,7 @@ export function Header({
             </div>
           </Link>
 
-          {/* Compact mobile-visible Language Switcher (hidden on isolated /tieng-mong branch) */}
+          {/* Compact mobile-visible Language Switcher (VI | EN | Hmoob) — hidden on isolated /tieng-mong branch */}
           {!standaloneVietnamese && (
             <div
               role="group"
@@ -84,9 +90,9 @@ export function Header({
               <button
                 type="button"
                 id="header-lang-vi-mobile"
-                onClick={() => setLang("vi")}
+                onClick={() => handleSelectLang("vi")}
                 aria-pressed={lang === "vi"}
-                className={`min-h-[40px] min-w-[40px] rounded-full px-3 transition-all ${
+                className={`min-h-[40px] min-w-[36px] rounded-full px-2.5 transition-all ${
                   lang === "vi"
                     ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
                     : "text-[#F5F3EE]/75 hover:text-white"
@@ -97,15 +103,28 @@ export function Header({
               <button
                 type="button"
                 id="header-lang-en-mobile"
-                onClick={() => setLang("en")}
+                onClick={() => handleSelectLang("en")}
                 aria-pressed={lang === "en"}
-                className={`min-h-[40px] min-w-[40px] rounded-full px-3 transition-all ${
+                className={`min-h-[40px] min-w-[36px] rounded-full px-2.5 transition-all ${
                   lang === "en"
                     ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
                     : "text-[#F5F3EE]/75 hover:text-white"
                 }`}
               >
                 EN
+              </button>
+              <button
+                type="button"
+                id="header-lang-hmong-mobile"
+                onClick={() => handleSelectLang("hmong")}
+                aria-pressed={lang === "hmong"}
+                className={`min-h-[40px] rounded-full px-2.5 transition-all ${
+                  lang === "hmong"
+                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
+                    : "text-[#F5F3EE]/75 hover:text-white"
+                }`}
+              >
+                Hmoob
               </button>
             </div>
           )}
@@ -134,7 +153,7 @@ export function Header({
             </button>
           )}
 
-          {/* Desktop Language Switcher (VI | EN) — hidden on isolated /tieng-mong branch */}
+          {/* Desktop Language Switcher (VI | EN | Hmoob) — hidden on isolated /tieng-mong branch */}
           {!standaloneVietnamese && (
             <div
               role="group"
@@ -144,9 +163,9 @@ export function Header({
               <button
                 type="button"
                 id="header-lang-vi"
-                onClick={() => setLang("vi")}
+                onClick={() => handleSelectLang("vi")}
                 aria-pressed={lang === "vi"}
-                className={`min-h-[38px] rounded-full px-3.5 transition-all ${
+                className={`min-h-[38px] rounded-full px-3 transition-all ${
                   lang === "vi"
                     ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
                     : "text-[#F5F3EE]/75 hover:text-white"
@@ -157,9 +176,9 @@ export function Header({
               <button
                 type="button"
                 id="header-lang-en"
-                onClick={() => setLang("en")}
+                onClick={() => handleSelectLang("en")}
                 aria-pressed={lang === "en"}
-                className={`min-h-[38px] rounded-full px-3.5 transition-all ${
+                className={`min-h-[38px] rounded-full px-3 transition-all ${
                   lang === "en"
                     ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
                     : "text-[#F5F3EE]/75 hover:text-white"
@@ -167,10 +186,23 @@ export function Header({
               >
                 EN
               </button>
+              <button
+                type="button"
+                id="header-lang-hmong"
+                onClick={() => handleSelectLang("hmong")}
+                aria-pressed={lang === "hmong"}
+                className={`min-h-[38px] rounded-full px-3 transition-all ${
+                  lang === "hmong"
+                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
+                    : "text-[#F5F3EE]/75 hover:text-white"
+                }`}
+              >
+                Hmoob
+              </button>
             </div>
           )}
 
-          {/* Return to Home button when viewing subpages */}
+          {/* Return to Home button when viewing quiz or dictionary subpages */}
           {(isQuizPage || isDictPage) && (
             <Link
               href="/"

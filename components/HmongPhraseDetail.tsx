@@ -152,7 +152,7 @@ export function HmongPhraseDetail({
           </div>
         </motion.article>
 
-        {/* Bottom Navigation Bar: ← Câu trước | Xem tất cả 10 câu | Câu tiếp theo → */}
+        {/* Bottom Navigation Bar: ← Câu trước | Danh sách 10 câu | Câu tiếp theo → */}
         <nav
           aria-label="Điều hướng các câu tiếng Mông"
           className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3"
@@ -182,7 +182,7 @@ export function HmongPhraseDetail({
             className="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border border-[#34D399]/35 bg-[#34D399]/14 px-5 text-sm font-semibold text-[#F5F3EE] transition-colors hover:bg-[#34D399]/24 sm:text-base"
           >
             <LayoutGrid className="h-4.5 w-4.5 shrink-0 text-[#34D399]" />
-            <span>Xem tất cả 10 câu</span>
+            <span>Danh sách 10 câu</span>
           </Link>
 
           {nextId ? (

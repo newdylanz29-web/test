@@ -1,7 +1,7 @@
 # Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12
 ## “Công nghệ số & Bảo tồn tri thức bản địa”
 
-Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) sử dụng **ảnh tư liệu sắc nét + `framer-motion` Scrollytelling** (không dùng Three.js/3D để tải siêu nhanh trên điện thoại), hỗ trợ **thẻ NFC sa bàn**, **thuyết minh ghi âm thật đa ngôn ngữ (`.mp3` / `.m4a`)**, **Từ điển Tiếng Mông (`/tieng-mong`)**, và **Đấu trường Giải đố (`/giai-do`)** lưu Bảng xếp hạng Top 50 trên **Cloudflare D1**.
+Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) hiển thị **ảnh toàn cảnh 360° tương tác (mặc định)** kết hợp **chế độ ảnh PNG phẳng**, hiệu ứng **Scrollytelling (`framer-motion`)**, **thẻ NFC sa bàn**, **thuyết minh ghi âm thật 3 ngôn ngữ Việt – Anh – Mông (`.mp3` / `.m4a`)**, **Từ điển Tiếng Mông (`/tieng-mong`, `/tieng-mong/01`–`/tieng-mong/10`)**, và **Đấu trường Giải đố (`/giai-do`)** lưu Bảng xếp hạng Top 50 trên **Cloudflare D1**.
 
 ---
 
@@ -27,22 +27,26 @@ Cấu hình xuất tĩnh trong `next.config.mjs`: `output: "export"` và `images
 
 ---
 
-## 3. Liên kết thẻ NFC trên sa bàn
+## 3. Liên kết thẻ NFC & Mã QR riêng cho từng địa danh trên sa bàn
 
-| STT | Địa danh | Đường dẫn NFC | Màu nền / Accent |
-| --- | --- | --- | --- |
-| 1 | Khu di tích lịch sử Tân Trào | `/?place=tan-trao` | `#13261C` / `#EAB308` |
-| 2 | Núi đôi Quản Bạ | `/?place=quan-ba` | `#0F292E` / `#38BDF8` |
-| 3 | Đồi thông Yên Minh | `/?place=yen-minh` | `#112A24` / `#34D399` |
-| 4 | Cột cờ Lũng Cú | `/?place=lung-cu` | `#2B1114` / `#FACC15` |
-| 5 | Dinh thự họ Vương – Nhà Vương | `/?place=nha-vuong` | `#1E2026` / `#D97706` |
-| 6 | Ruộng bậc thang Hoàng Su Phì | `/?place=hoang-su-phi` | `#291D12` / `#F59E0B` |
+| STT | Địa danh | Đường dẫn NFC (Trang chủ) | Đường dẫn QR riêng | Màu nền / Accent |
+| --- | --- | --- | --- | --- |
+| 1 | Khu di tích lịch sử Tân Trào | `/?place=tan-trao` | `/di-tich/tan-trao` | `#13261C` / `#EAB308` |
+| 2 | Núi đôi Quản Bạ | `/?place=quan-ba` | `/di-tich/quan-ba` | `#0F292E` / `#38BDF8` |
+| 3 | Đồi thông Yên Minh | `/?place=yen-minh` | `/di-tich/yen-minh` | `#112A24` / `#34D399` |
+| 4 | Cột cờ Lũng Cú | `/?place=lung-cu` | `/di-tich/lung-cu` | `#2B1114` / `#FACC15` |
+| 5 | Dinh thự họ Vương – Nhà Vương | `/?place=nha-vuong` | `/di-tich/nha-vuong` | `#1E2026` / `#D97706` |
+| 6 | Ruộng bậc thang Hoàng Su Phì | `/?place=hoang-su-phi` | `/di-tich/hoang-su-phi` | `#291D12` / `#F59E0B` |
 
 ---
 
-## 4. Thay ảnh & Thêm âm thanh ghi âm thật (`.mp3` / `.m4a`)
+## 4. Thay ảnh 360° / PNG & Thêm âm thanh ghi âm thật (`.mp3` / `.m4a`)
 
-- Ảnh 6 địa danh: đặt tại `public/images/[slug].png`.
-- File thuyết minh ghi âm thật (không dùng TTS):
+- Ảnh 6 địa danh (chế độ mặc định **360°** bọc trên khối cầu `SphereGeometry` `THREE.BackSide`, có nút chuyển sang **Ảnh PNG** phẳng): đặt tại `public/images/[slug].png` (tự động fallback sang `.jpg` / `.webp`).
+- File thuyết minh ghi âm thật 100% (tuyệt đối không dùng AI TTS):
   - Tiếng Việt: `public/audio/vi/[slug].mp3` (tự động thử `.m4a` nếu 404).
   - Tiếng Anh: `public/audio/en/[slug].mp3` (tự động thử `.m4a` nếu 404).
+  - Tiếng Mông (Lug Hmoob): `public/audio/hmong/[slug].mp3` (tự động thử `.m4a` nếu 404).
+- Từ điển 10 câu Tiếng Mông cơ bản (`/tieng-mong/01` đến `/tieng-mong/10`):
+  - Ảnh minh họa: `public/images/hmong-basic/01.png`–`10.png` (tự dò `.png` → `.jpg` → `.jpeg` → `.webp`).
+  - Âm thanh: `public/audio/hmong-basic/01.mp3`–`10.mp3` (fallback `.m4a`).

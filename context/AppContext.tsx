@@ -10,7 +10,7 @@ import React, {
   useState,
   useSyncExternalStore,
 } from "react";
-import type { Language } from "@/data/landmarks";
+import { isValidLanguage, type Language } from "@/data/landmarks";
 
 const STORAGE_KEY_NAME = "playerName";
 const STORAGE_KEY_LANG = "lang";
@@ -38,7 +38,7 @@ function readStorageSnapshot(): PersistedSnapshot {
     const rawName = window.localStorage.getItem(STORAGE_KEY_NAME) ?? "";
     const rawLang = window.localStorage.getItem(STORAGE_KEY_LANG);
     playerName = rawName.trim();
-    if (rawLang === "vi" || rawLang === "en") {
+    if (isValidLanguage(rawLang)) {
       lang = rawLang;
     }
   } catch {
@@ -117,7 +117,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (typeof document !== "undefined") {
-      document.documentElement.lang = lang;
+      document.documentElement.lang = lang === "hmong" ? "hmn" : lang;
     }
   }, [lang]);
 

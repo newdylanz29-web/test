@@ -10,7 +10,11 @@ import {
 } from "lucide-react";
 import type { AudioNarratorState } from "@/hooks/useAudioNarrator";
 import { getUiCopy } from "@/data/i18n";
-import type { Landmark, Language } from "@/data/landmarks";
+import {
+  getLandmarkName,
+  type Landmark,
+  type Language,
+} from "@/data/landmarks";
 
 function formatTime(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
@@ -31,7 +35,8 @@ export function AudioControlDock({
   narrator,
 }: AudioControlDockProps) {
   const t = getUiCopy(lang);
-  const title = lang === "vi" ? activeLandmark.name_vi : activeLandmark.name_en;
+  const title = getLandmarkName(activeLandmark, lang);
+  const langBadge = lang === "hmong" ? "Hmoob" : lang.toUpperCase();
   const accent = activeLandmark.theme.accent;
   const progressPercent =
     narrator.duration > 0
@@ -92,8 +97,8 @@ export function AudioControlDock({
                 <p className="truncate text-xs font-semibold text-[#F5F3EE] sm:text-sm">
                   {title}
                 </p>
-                <span className="shrink-0 rounded bg-white/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-[#F5F3EE]/85">
-                  {lang}
+                <span className="shrink-0 rounded bg-white/12 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#F5F3EE]/85">
+                  {langBadge}
                 </span>
               </div>
               <p className="truncate text-[11px] text-[#F5F3EE]/62">{statusLabel}</p>
