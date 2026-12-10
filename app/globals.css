@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+:root {
+  --bg-base: #13261c;
+  --ink-primary: #f5f3ee;
+  --ink-secondary: rgba(245, 243, 238, 0.78);
+  --ink-muted: rgba(245, 243, 238, 0.56);
+  --accent-active: #eab308;
+  --glass-bg: rgba(255, 255, 255, 0.06);
+  --glass-bg-strong: rgba(15, 23, 20, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.13);
+}
+
+@theme inline {
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-lora), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-base);
+  color: var(--ink-primary);
+}
+
+body {
+  background-color: transparent;
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Frosted dark glassmorphism surface */
+.glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 56px -22px rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.glass-panel-subtle {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Custom audio progress range scrubber */
+input[type="range"].audio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].audio-scrubber::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+}
+
+input[type="range"].audio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #f5f3ee;
+  border: 2px solid #0e1714;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  margin-top: -4.5px;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].audio-scrubber:hover::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+input[type="range"].audio-scrubber::-moz-range-thumb {
+  height: 14px;
+  width: 14px;
+  border-radius: 9999px;
+  background: #f5f3ee;
+  border: 2px solid #0e1714;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+/* Subtle modal entrance animation */
+@keyframes modalReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-reveal {
+  animation: modalReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Soundwave bars for playing audio indicator */
+@keyframes eqPulse {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+
+.eq-bar-delay-1 {
+  animation-delay: 0.18s;
+}
+
+.eq-bar-delay-2 {
+  animation-delay: 0.36s;
+}
