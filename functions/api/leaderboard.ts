@@ -21,6 +21,7 @@ interface D1Database {
 
 interface Env {
   DB?: D1Database;
+  ADMIN_KEY?: string;
 }
 
 interface PagesFunctionContext {
@@ -38,10 +39,12 @@ interface LeaderboardRow {
   created_at: string;
 }
 
+const DEFAULT_ADMIN_KEY = "Duylam@123";
+
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
 };
 
 function jsonResponse(data: unknown, status = 200): Response {
@@ -53,6 +56,22 @@ function jsonResponse(data: unknown, status = 200): Response {
       ...CORS_HEADERS,
     },
   });
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+function isAdminAuthorized(request: Request, env: Env): boolean {
+  const expected = (env.ADMIN_KEY ?? DEFAULT_ADMIN_KEY).trim();
+  const provided = (request.headers.get("X-Admin-Key") ?? "").trim();
+  if (!expected || !provided) return false;
+  return timingSafeEqual(provided, expected);
 }
 
 async function ensureIsDemoColumn(db: D1Database): Promise<void> {
@@ -74,12 +93,24 @@ export async function onRequestOptions(): Promise<Response> {
 
 /**
  * GET /api/leaderboard
- * Returns Top 50 players sorted by highest score DESC, fastest time_seconds ASC, earliest id ASC,
- * plus total_count of all recorded runs.
+ * - With `?verify_admin=1`: verifies the `X-Admin-Key` header for TV BTC controls.
+ * - Default: returns Top 50 players sorted by highest score DESC, fastest time_seconds ASC,
+ *   earliest id ASC, plus `total_count` of all recorded runs.
  */
 export async function onRequestGet(
   context: PagesFunctionContext
 ): Promise<Response> {
+  const url = new URL(context.request.url);
+  if (url.searchParams.get("verify_admin") === "1") {
+    if (!isAdminAuthorized(context.request, context.env)) {
+      return jsonResponse(
+        { authorized: false, error: "Sai mật khẩu quản trị BTC." },
+        401
+      );
+    }
+    return jsonResponse({ authorized: true }, 200);
+  }
+
   const db = context.env.DB;
   if (!db) {
     return jsonResponse(
@@ -127,6 +158,8 @@ export async function onRequestGet(
 /**
  * POST /api/leaderboard
  * Body: { name: string, score: number, total: number, time_seconds: number, is_demo?: number | boolean }
+ * - Demo submissions (`is_demo: 1`) require valid `X-Admin-Key`.
+ * - Real player submissions (`is_demo: 0`) remain open with no login required.
  */
 export async function onRequestPost(
   context: PagesFunctionContext
@@ -151,7 +184,16 @@ export async function onRequestPost(
   const total = Number.isInteger(body.total) ? Number(body.total) : 15;
   const score = Number(body.score);
   const timeSeconds = Number(body.time_seconds);
-  const isDemo = body.is_demo === 1 || body.is_demo === true ? 1 : 0;
+  const wantsDemo = body.is_demo === 1 || body.is_demo === true;
+
+  if (wantsDemo && !isAdminAuthorized(context.request, context.env)) {
+    return jsonResponse(
+      { error: "Cần xác thực mật khẩu BTC để thêm người chơi mẫu." },
+      401
+    );
+  }
+
+  const isDemo = wantsDemo ? 1 : 0;
 
   if (!name) {
     return jsonResponse({ error: "Player name is required." }, 400);
@@ -219,11 +261,19 @@ export async function onRequestPost(
 
 /**
  * DELETE /api/leaderboard?demo=1
- * Deletes ONLY demo records (is_demo = 1), preserving 100% of real player scores.
+ * Requires valid `X-Admin-Key`. Deletes ONLY demo records (`is_demo = 1`),
+ * preserving 100% of real player scores.
  */
 export async function onRequestDelete(
   context: PagesFunctionContext
 ): Promise<Response> {
+  if (!isAdminAuthorized(context.request, context.env)) {
+    return jsonResponse(
+      { error: "Cần xác thực mật khẩu BTC để xóa dữ liệu mẫu." },
+      401
+    );
+  }
+
   const db = context.env.DB;
   if (!db) {
     return jsonResponse(

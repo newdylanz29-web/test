@@ -20,7 +20,6 @@ import {
   HelpCircle,
   Lightbulb,
   Loader2,
-  MonitorPlay,
   PencilLine,
   Play,
   RotateCcw,
@@ -367,15 +366,6 @@ function StandardQuizArena() {
                   {isVi ? "Xem bảng xếp hạng ngay" : "View Leaderboard Now"}
                 </span>
               </button>
-
-              <Link
-                href="/giai-do?tv=1"
-                id="quiz-open-tv-mode-link"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#34D399]/40 bg-[#34D399]/14 px-4 text-sm font-semibold text-[#A7F3D0] transition-colors hover:bg-[#34D399]/24"
-              >
-                <MonitorPlay className="h-4 w-4" />
-                <span>{isVi ? "Màn hình TV" : "TV Display"}</span>
-              </Link>
 
               <Link
                 href="/"

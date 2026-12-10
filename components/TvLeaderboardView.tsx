@@ -7,7 +7,9 @@ import {
   ArrowLeft,
   Clock,
   Crown,
+  KeyRound,
   Loader2,
+  Lock,
   Medal,
   QrCode,
   Radio,
@@ -18,6 +20,7 @@ import {
   Trophy,
   UserPlus,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import { BrocadeDivider } from "@/components/BrocadeDivider";
@@ -31,6 +34,7 @@ import { generateQrMatrix } from "@/lib/qrcode";
 
 const TV_QR_TARGET_URL = "https://stem.yasakiyuka29.workers.dev/giai-do";
 const REFRESH_INTERVAL_SECONDS = 10;
+const SESSION_ADMIN_KEY = "stem_tv_btc_admin_key";
 
 interface TvLeaderboardEntry extends LeaderboardEntry {
   is_demo?: number;
@@ -97,6 +101,15 @@ export function TvLeaderboardView() {
   const [isClearing, setIsClearing] = useState<boolean>(false);
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [newIds, setNewIds] = useState<Record<number, number>>({});
+
+  // BTC Admin authentication state (controls hidden until verified with X-Admin-Key)
+  const [adminKey, setAdminKey] = useState<string>("");
+  const [isUnlockModalOpen, setIsUnlockModalOpen] = useState<boolean>(false);
+  const [passwordDraft, setPasswordDraft] = useState<string>("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isVerifyingAuth, setIsVerifyingAuth] = useState<boolean>(false);
+
+  const isAdminUnlocked = adminKey.length > 0;
 
   const knownIdsRef = useRef<Set<number>>(new Set());
   const initializedRef = useRef<boolean>(false);
@@ -239,9 +252,78 @@ export function TvLeaderboardView() {
     return () => window.clearInterval(cleaner);
   }, []);
 
-  // Seed 8 unique Gen Z demo players immediately
+  // Restore tab-scoped BTC admin session if already verified in this browser tab
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try {
+        const saved = window.sessionStorage.getItem(SESSION_ADMIN_KEY);
+        if (saved && saved.trim().length > 0) {
+          setAdminKey(saved.trim());
+        }
+      } catch {
+        // Ignore sessionStorage errors
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleLockAdmin = useCallback(() => {
+    setAutoDemoEnabled(false);
+    setAdminKey("");
+    try {
+      window.sessionStorage.removeItem(SESSION_ADMIN_KEY);
+    } catch {
+      // Ignore
+    }
+    showToast("Đã khóa quyền Quản trị BTC.");
+  }, [showToast]);
+
+  const handleUnlockAdminSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      const candidate = passwordDraft.trim();
+      if (!candidate) {
+        setAuthError("Vui lòng nhập mật khẩu BTC.");
+        return;
+      }
+
+      setIsVerifyingAuth(true);
+      setAuthError(null);
+      try {
+        const res = await fetch("/api/leaderboard?verify_admin=1", {
+          method: "GET",
+          cache: "no-store",
+          headers: { "X-Admin-Key": candidate },
+        });
+        if (!res.ok) {
+          setAuthError("Sai mật khẩu quản trị BTC.");
+          return;
+        }
+        try {
+          window.sessionStorage.setItem(SESSION_ADMIN_KEY, candidate);
+        } catch {
+          // Ignore
+        }
+        setAdminKey(candidate);
+        setPasswordDraft("");
+        setIsUnlockModalOpen(false);
+        showToast("Đã mở khóa bảng điều khiển Quản trị BTC.");
+      } catch {
+        setAuthError("Không thể kết nối máy chủ xác thực.");
+      } finally {
+        setIsVerifyingAuth(false);
+      }
+    },
+    [passwordDraft, showToast]
+  );
+
+  // Seed 8 unique Gen Z demo players immediately (requires BTC admin key)
   const handleSeedEightDemo = useCallback(async () => {
-    if (isSeeding) return;
+    if (isSeeding || !adminKey) return;
     setIsSeeding(true);
     try {
       const existingNames = entriesRef.current.map((e) => e.name);
@@ -256,9 +338,17 @@ export function TvLeaderboardView() {
       for (const payload of batch) {
         const res = await fetch("/api/leaderboard", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Key": adminKey,
+          },
           body: JSON.stringify(payload),
         });
+        if (res.status === 401) {
+          handleLockAdmin();
+          showToast("Phiên BTC không hợp lệ — vui lòng mở khóa lại.");
+          return;
+        }
         if (res.ok) successCount++;
       }
 
@@ -270,17 +360,23 @@ export function TvLeaderboardView() {
     } finally {
       setIsSeeding(false);
     }
-  }, [fetchBoard, isSeeding, showToast]);
+  }, [adminKey, fetchBoard, handleLockAdmin, isSeeding, showToast]);
 
-  // Clear ONLY demo data (DELETE /api/leaderboard?demo=1)
+  // Clear ONLY demo data (DELETE /api/leaderboard?demo=1, requires BTC admin key)
   const handleClearDemo = useCallback(async () => {
-    if (isClearing) return;
+    if (isClearing || !adminKey) return;
     setIsClearing(true);
     setAutoDemoEnabled(false);
     try {
       const res = await fetch("/api/leaderboard?demo=1", {
         method: "DELETE",
+        headers: { "X-Admin-Key": adminKey },
       });
+      if (res.status === 401) {
+        handleLockAdmin();
+        showToast("Phiên BTC không hợp lệ — vui lòng mở khóa lại.");
+        return;
+      }
       const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
       if (!res.ok || !contentType.includes("application/json")) {
         throw new Error("Không thể xóa dữ liệu mẫu.");
@@ -297,11 +393,11 @@ export function TvLeaderboardView() {
     } finally {
       setIsClearing(false);
     }
-  }, [fetchBoard, isClearing, showToast]);
+  }, [adminKey, fetchBoard, handleLockAdmin, isClearing, showToast]);
 
   // Auto-tick mode: drop 1 new non-duplicate demo player every random 20–35 seconds
   useEffect(() => {
-    if (!autoDemoEnabled) return;
+    if (!autoDemoEnabled || !adminKey) return;
 
     let cancelled = false;
     let timeoutId: number | null = null;
@@ -322,9 +418,16 @@ export function TvLeaderboardView() {
         try {
           const res = await fetch("/api/leaderboard", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "X-Admin-Key": adminKey,
+            },
             body: JSON.stringify(nextDemo),
           });
+          if (res.status === 401 && !cancelled) {
+            handleLockAdmin();
+            return;
+          }
           if (res.ok && !cancelled) {
             await fetchBoard(true);
             setCountdown(REFRESH_INTERVAL_SECONDS);
@@ -350,7 +453,7 @@ export function TvLeaderboardView() {
         window.clearTimeout(timeoutId);
       }
     };
-  }, [autoDemoEnabled, fetchBoard, showToast]);
+  }, [adminKey, autoDemoEnabled, fetchBoard, handleLockAdmin, showToast]);
 
   const topTen = entries.slice(0, 10);
   const countdownProgress =
@@ -450,8 +553,8 @@ export function TvLeaderboardView() {
                   Chưa có thí sinh nào trên Bảng vàng
                 </p>
                 <p className="mt-1.5 max-w-md text-sm text-[#F5F3EE]/68">
-                  Quét mã QR bên phải để trở thành người đầu tiên chiếm Top 1,
-                  hoặc bấm <strong>“Nạp 8 người mẫu”</strong> ở thanh dưới!
+                  Quét mã QR bên phải để trở thành người đầu tiên chinh phục
+                  ngôi vị Top 1!
                 </p>
               </div>
             ) : (
@@ -625,68 +728,98 @@ export function TvLeaderboardView() {
       {/* Bottom Floating Quick Control Bar + 10s Refresh Countdown */}
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/14 bg-[#08130F]/92 px-4 py-2.5 backdrop-blur-2xl sm:px-8">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3">
-          {/* Quick Operator Controls */}
+          {/* Quick Operator Controls (Bot controls hidden behind BTC password lock) */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              id="tv-seed-8-btn"
-              onClick={() => void handleSeedEightDemo()}
-              disabled={isSeeding || isClearing}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#EAB308] px-4 text-xs font-extrabold text-[#111815] shadow-sm transition-all hover:bg-[#facc15] active:scale-[0.98] disabled:opacity-55"
-            >
-              {isSeeding ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <UserPlus className="h-4 w-4" />
-              )}
-              <span>Nạp 8 người mẫu</span>
-            </button>
+            {isAdminUnlocked ? (
+              <>
+                <button
+                  type="button"
+                  id="tv-seed-8-btn"
+                  onClick={() => void handleSeedEightDemo()}
+                  disabled={isSeeding || isClearing}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#EAB308] px-4 text-xs font-extrabold text-[#111815] shadow-sm transition-all hover:bg-[#facc15] active:scale-[0.98] disabled:opacity-55"
+                >
+                  {isSeeding ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <UserPlus className="h-4 w-4" />
+                  )}
+                  <span>Nạp 8 người mẫu</span>
+                </button>
 
-            <button
-              type="button"
-              id="tv-auto-demo-btn"
-              onClick={() => {
-                setAutoDemoEnabled((prev) => {
-                  const next = !prev;
-                  showToast(
-                    next
-                      ? "Đã bật Tự động nhảy điểm (mỗi 20–35 giây thêm 1 lượt mẫu)."
-                      : "Đã tắt Tự động nhảy điểm."
-                  );
-                  return next;
-                });
-              }}
-              aria-pressed={autoDemoEnabled}
-              className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 text-xs font-bold transition-all active:scale-[0.98] ${
-                autoDemoEnabled
-                  ? "border-[#34D399]/75 bg-[#34D399]/22 text-[#A7F3D0] shadow-[0_0_16px_-4px_rgba(52,211,153,0.6)]"
-                  : "border-white/18 bg-white/[0.08] text-[#F5F3EE] hover:bg-white/[0.15]"
-              }`}
-            >
-              <Zap
-                className={`h-4 w-4 ${
-                  autoDemoEnabled ? "animate-pulse text-[#34D399]" : "text-[#EAB308]"
-                }`}
-              />
-              <span>
-                Tự động nhảy điểm: {autoDemoEnabled ? "Bật" : "Tắt"}
-              </span>
-            </button>
+                <button
+                  type="button"
+                  id="tv-auto-demo-btn"
+                  onClick={() => {
+                    setAutoDemoEnabled((prev) => {
+                      const next = !prev;
+                      showToast(
+                        next
+                          ? "Đã bật Tự động nhảy điểm (mỗi 20–35 giây thêm 1 lượt mẫu)."
+                          : "Đã tắt Tự động nhảy điểm."
+                      );
+                      return next;
+                    });
+                  }}
+                  aria-pressed={autoDemoEnabled}
+                  className={`inline-flex min-h-[42px] items-center gap-2 rounded-full border px-4 text-xs font-bold transition-all active:scale-[0.98] ${
+                    autoDemoEnabled
+                      ? "border-[#34D399]/75 bg-[#34D399]/22 text-[#A7F3D0] shadow-[0_0_16px_-4px_rgba(52,211,153,0.6)]"
+                      : "border-white/18 bg-white/[0.08] text-[#F5F3EE] hover:bg-white/[0.15]"
+                  }`}
+                >
+                  <Zap
+                    className={`h-4 w-4 ${
+                      autoDemoEnabled
+                        ? "animate-pulse text-[#34D399]"
+                        : "text-[#EAB308]"
+                    }`}
+                  />
+                  <span>
+                    Tự động nhảy điểm: {autoDemoEnabled ? "Bật" : "Tắt"}
+                  </span>
+                </button>
 
-            <button
-              type="button"
-              id="tv-clear-demo-btn"
-              onClick={() => void handleClearDemo()}
-              disabled={isClearing || isSeeding}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-red-400/40 bg-red-500/15 px-4 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/28 disabled:opacity-55"
-            >
-              {isClearing ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Trash2 className="h-4 w-4" />
-              )}
-              <span>Xóa dữ liệu mẫu</span>
-            </button>
+                <button
+                  type="button"
+                  id="tv-clear-demo-btn"
+                  onClick={() => void handleClearDemo()}
+                  disabled={isClearing || isSeeding}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-full border border-red-400/40 bg-red-500/15 px-4 text-xs font-bold text-red-200 transition-colors hover:bg-red-500/28 disabled:opacity-55"
+                >
+                  {isClearing ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="h-4 w-4" />
+                  )}
+                  <span>Xóa dữ liệu mẫu</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="tv-admin-lock-btn"
+                  onClick={handleLockAdmin}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/16 bg-white/[0.06] px-3.5 text-xs font-semibold text-[#F5F3EE]/75 transition-colors hover:bg-white/[0.14] hover:text-white"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  <span>Khóa BTC</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                id="tv-admin-unlock-btn"
+                onClick={() => {
+                  setAuthError(null);
+                  setPasswordDraft("");
+                  setIsUnlockModalOpen(true);
+                }}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full border border-white/14 bg-white/[0.05] px-3.5 text-xs font-semibold text-[#F5F3EE]/65 transition-colors hover:border-[#EAB308]/45 hover:bg-white/[0.12] hover:text-[#F5F3EE]"
+              >
+                <Lock className="h-3.5 w-3.5 text-[#EAB308]" />
+                <span>BTC</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -739,6 +872,96 @@ export function TvLeaderboardView() {
           </div>
         </div>
       </div>
+
+      {/* BTC Admin Password Verification Modal */}
+      {isUnlockModalOpen && (
+        <div
+          id="tv-admin-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tv-admin-modal-title"
+          onClick={() => setIsUnlockModalOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="animate-modal-reveal w-full max-w-sm rounded-3xl border border-white/16 bg-[#102119]/96 p-6 text-[#F5F3EE] shadow-2xl"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAB308]/20 text-[#FACC15]">
+                  <KeyRound className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2
+                    id="tv-admin-modal-title"
+                    className="text-lg font-bold text-[#F5F3EE]"
+                  >
+                    Mở khóa Quản trị BTC
+                  </h2>
+                  <p className="text-xs text-[#F5F3EE]/65">
+                    Nhập mật khẩu để điều khiển dữ liệu mẫu TV
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsUnlockModalOpen(false)}
+                aria-label="Đóng"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-[#F5F3EE]/65 hover:bg-white/10 hover:text-white"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={(e) => void handleUnlockAdminSubmit(e)}
+              className="mt-5 space-y-4"
+            >
+              <div>
+                <input
+                  id="tv-admin-password-input"
+                  type="password"
+                  autoFocus
+                  value={passwordDraft}
+                  onChange={(e) => {
+                    setPasswordDraft(e.target.value);
+                    if (authError) setAuthError(null);
+                  }}
+                  placeholder="Nhập mật khẩu BTC…"
+                  className="min-h-[48px] w-full rounded-2xl border border-white/20 bg-white/[0.08] px-4 py-3 text-base text-[#F5F3EE] placeholder:text-[#F5F3EE]/45 focus:border-[#EAB308] focus:outline-none focus:ring-2 focus:ring-[#EAB308]/25"
+                />
+                {authError && (
+                  <p className="mt-2 text-xs font-semibold text-[#FCA5A5]">
+                    {authError}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsUnlockModalOpen(false)}
+                  className="min-h-[44px] rounded-full px-4 text-xs font-semibold text-[#F5F3EE]/75 hover:bg-white/10"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  id="tv-admin-submit-btn"
+                  disabled={isVerifyingAuth}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#EAB308] px-5 text-xs font-extrabold text-[#111815] transition-colors hover:bg-[#facc15] disabled:opacity-55"
+                >
+                  {isVerifyingAuth && (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  )}
+                  <span>Xác nhận</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
