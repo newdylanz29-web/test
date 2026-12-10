@@ -1,7 +1,7 @@
 # Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12
 ## “Công nghệ số & Bảo tồn tri thức bản địa”
 
-Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) hiển thị **ảnh toàn cảnh 360° tương tác (mặc định)** kết hợp **chế độ ảnh PNG phẳng**, hiệu ứng **Scrollytelling (`framer-motion`)**, **thẻ NFC sa bàn**, **thuyết minh ghi âm thật 3 ngôn ngữ Việt – Anh – Mông (`.mp3` / `.m4a`)**, **Từ điển Tiếng Mông (`/tieng-mong`, `/tieng-mong/01`–`/tieng-mong/10`)**, và **Đấu trường Giải đố (`/giai-do`)** lưu Bảng xếp hạng Top 50 trên **Cloudflare D1**.
+Ứng dụng web tĩnh Next.js (App Router, TypeScript, Tailwind CSS) hiển thị **ảnh PNG phẳng sắc nét (mặc định)** kèm nút chuyển sang **toàn cảnh 360° tương tác**, hiệu ứng **Scrollytelling (`framer-motion`)**, **thẻ NFC sa bàn**, **thuyết minh ghi âm thật 3 ngôn ngữ Việt – Anh – Mông (`.mp3` / `.m4a`)**, **nhạc nền bật/tắt**, **Từ điển Tiếng Mông (`/tieng-mong`, `/tieng-mong/01`–`/tieng-mong/10`)**, và **Đấu trường Giải đố (`/giai-do`)** lưu Bảng xếp hạng Top 50 trên **Cloudflare D1**.
 
 ---
 
@@ -42,7 +42,7 @@ Cấu hình xuất tĩnh trong `next.config.mjs`: `output: "export"` và `images
 
 ## 4. Thay ảnh 360° / PNG & Thêm âm thanh ghi âm thật (`.mp3` / `.m4a`)
 
-- Ảnh 6 địa danh (chế độ mặc định **360°** bọc trên khối cầu `SphereGeometry` `THREE.BackSide`, có nút chuyển sang **Ảnh PNG** phẳng): đặt tại `public/images/[slug].png` (tự động fallback sang `.jpg` / `.webp`).
+- Ảnh 6 địa danh (chế độ mặc định **Ảnh PNG** phẳng sắc nét để tải nhanh, bấm nút **360°** để chuyển sang khối cầu tương tác `SphereGeometry` `THREE.BackSide`): đặt tại `public/images/[slug].png` (tự động fallback sang `.jpg` / `.webp`).
 - File thuyết minh ghi âm thật 100% (tuyệt đối không dùng AI TTS):
   - Tiếng Việt: `public/audio/vi/[slug].mp3` (tự động thử `.m4a` nếu 404).
   - Tiếng Anh: `public/audio/en/[slug].mp3` (tự động thử `.m4a` nếu 404).

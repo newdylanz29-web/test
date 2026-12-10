@@ -41,7 +41,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "tan-trao",
     order: 1,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/tan-trao.png",
     theme: {
       bg: "#13261C",
@@ -68,7 +68,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "quan-ba",
     order: 2,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/quan-ba.png",
     theme: {
       bg: "#0F292E",
@@ -95,7 +95,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "yen-minh",
     order: 3,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/yen-minh.png",
     theme: {
       bg: "#112A24",
@@ -122,7 +122,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "lung-cu",
     order: 4,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/lung-cu.png",
     theme: {
       bg: "#2B1114",
@@ -149,7 +149,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "nha-vuong",
     order: 5,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/nha-vuong.png",
     theme: {
       bg: "#1E2026",
@@ -176,7 +176,7 @@ export const LANDMARKS: Landmark[] = [
   {
     slug: "hoang-su-phi",
     order: 6,
-    defaultView: "360",
+    defaultView: "png",
     imageSrc: "/images/hoang-su-phi.png",
     theme: {
       bg: "#291D12",

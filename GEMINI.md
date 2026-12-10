@@ -7,7 +7,7 @@
 ## 1. Tổng quan dự án
 
 - **Chủ đề:** Gian hàng STEM Trường THCS & THPT Yên Minh – Khối 12: **“Công nghệ số & Bảo tồn tri thức bản địa”**.
-- **Tech stack:** Next.js `16.5.1` (App Router, Turbopack), React `19.3.1`, TypeScript `5`, Tailwind CSS v4 (`@tailwindcss/turbopack`), `framer-motion`, `lucide-react`, `three` + `@react-three/fiber` + `@react-three/drei` (dùng cho trình xem ảnh toàn cảnh 360° tương tác, có nút chuyển sang ảnh PNG phẳng).
+- **Tech stack:** Next.js `16.5.1` (App Router, Turbopack), React `19.3.1`, TypeScript `5`, Tailwind CSS v4 (`@tailwindcss/turbopack`), `framer-motion`, `lucide-react`, `three` + `@react-three/fiber` + `@react-three/drei` (mặc định hiển thị ảnh PNG phẳng sắc nét để tải siêu nhanh, bấm nút `360°` khi muốn xoay toàn cảnh tương tác).
 - **Cấu hình xuất tĩnh bắt buộc (`next.config.mjs`):**
   - Giữ `output: "export"` (xuất ra thư mục `out/`).
   - Giữ `images: { unoptimized: true }`.
@@ -57,7 +57,7 @@
 
 ## 4. Trạng thái tài nguyên media hiện tại
 
-- **Ảnh 6 địa danh (`public/images/`):** Đã có `quan-ba.png`, `yen-minh.png`, `lung-cu.png`, `nha-vuong.png`, `hoang-su-phi.png` (lưu ý `tan_trao.png` cần đổi tên thành `tan-trao.png`).
+- **Ảnh 6 địa danh (`public/images/`):** Đủ 6/6 file (`tan-trao.png`, `quan-ba.png`, `yen-minh.png`, `lung-cu.png`, `nha-vuong.png`, `hoang-su-phi.png`), mặc định hiển thị `png`, bấm nút `360°` để bật toàn cảnh.
 - **Thuyết minh 3 ngôn ngữ:**
   - `public/audio/vi/`: Đủ 6/6 file `.m4a`.
   - `public/audio/en/`: Đủ 6/6 file (`.m4a` / `.mp3`).

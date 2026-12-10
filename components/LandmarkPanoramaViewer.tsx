@@ -141,6 +141,7 @@ export function LandmarkPanoramaViewer({
     setViewMode(nextMode);
     if (nextMode === "png") {
       setIsFreeRotate(false);
+      setPanoramaReady(false);
     }
   };
 
@@ -285,26 +286,6 @@ export function LandmarkPanoramaViewer({
           >
             <button
               type="button"
-              id={`viewer-mode-360-${landmark.slug}`}
-              onClick={() => handleSwitchMode("360")}
-              aria-pressed={viewMode === "360"}
-              style={
-                viewMode === "360"
-                  ? { backgroundColor: accent, color: "#111815" }
-                  : undefined
-              }
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all sm:px-3.5 ${
-                viewMode === "360"
-                  ? "shadow-xs"
-                  : "text-[#F5F3EE]/82 hover:text-white"
-              }`}
-            >
-              <Compass className="h-3.5 w-3.5 shrink-0" />
-              <span>{t.viewerMode360}</span>
-            </button>
-
-            <button
-              type="button"
               id={`viewer-mode-png-${landmark.slug}`}
               onClick={() => handleSwitchMode("png")}
               aria-pressed={viewMode === "png"}
@@ -321,6 +302,26 @@ export function LandmarkPanoramaViewer({
             >
               <ImageIcon className="h-3.5 w-3.5 shrink-0" />
               <span>{t.viewerModePng}</span>
+            </button>
+
+            <button
+              type="button"
+              id={`viewer-mode-360-${landmark.slug}`}
+              onClick={() => handleSwitchMode("360")}
+              aria-pressed={viewMode === "360"}
+              style={
+                viewMode === "360"
+                  ? { backgroundColor: accent, color: "#111815" }
+                  : undefined
+              }
+              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all sm:px-3.5 ${
+                viewMode === "360"
+                  ? "shadow-xs"
+                  : "text-[#F5F3EE]/82 hover:text-white"
+              }`}
+            >
+              <Compass className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.viewerMode360}</span>
             </button>
           </div>
         </div>
