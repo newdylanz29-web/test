@@ -14,6 +14,7 @@ import { AudioControlDock } from "@/components/AudioControlDock";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import { LandmarkSection } from "@/components/LandmarkSection";
+import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
@@ -23,6 +24,7 @@ import {
   isValidLandmarkSlug,
   LANDMARKS,
   type LandmarkSlug,
+  type Language,
 } from "@/data/landmarks";
 import { useAudioNarrator } from "@/hooks/useAudioNarrator";
 
@@ -54,7 +56,9 @@ export function JourneyExperience() {
     hydrated,
     hasCompletedWelcome,
     audioUnlocked,
+    setLang,
     unlockAudio,
+    setBgmDucked,
     registerAudioPrimer,
   } = useAppContext();
 
@@ -76,6 +80,20 @@ export function JourneyExperience() {
   useEffect(() => {
     return registerAudioPrimer(narrator.primeDecks);
   }, [registerAudioPrimer, narrator.primeDecks]);
+
+  // Gently duck ambient background music while voice narration plays
+  useEffect(() => {
+    setBgmDucked(narrator.isPlaying && !narrator.isMuted);
+    return () => setBgmDucked(false);
+  }, [narrator.isPlaying, narrator.isMuted, setBgmDucked]);
+
+  const handleSelectHeroLang = useCallback(
+    (nextLang: Language) => {
+      setLang(nextLang);
+      unlockAudio();
+    },
+    [setLang, unlockAudio]
+  );
 
   const scrollToLandmark = useCallback((slug: LandmarkSlug) => {
     setActiveSlug(slug);
@@ -217,9 +235,9 @@ export function JourneyExperience() {
       <EditNameModal />
 
       {/* pb-28 (>= pb-24) prevents fixed bottom audio dock from obscuring content */}
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-28 pt-7 sm:px-6 sm:pt-10 lg:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-3.5 pb-28 pt-4 sm:px-6 sm:pt-8 lg:px-8">
         {/* Atmospheric Glassmorphism Exhibition Hero */}
-        <section className="glass-panel relative overflow-hidden rounded-[30px] px-6 py-8 sm:px-10 sm:py-11">
+        <section className="glass-panel relative overflow-hidden rounded-[26px] px-4 py-6 sm:rounded-[30px] sm:px-9 sm:py-10">
           <svg
             aria-hidden="true"
             viewBox="0 0 900 220"
@@ -240,63 +258,80 @@ export function JourneyExperience() {
             />
           </svg>
 
-          <div className="relative max-w-3xl">
-            <p
-              style={{ color: activeLandmark.theme.accent }}
-              className="font-mono text-xs font-medium uppercase tracking-[0.15em] transition-colors duration-700"
-            >
-              {t.heroEyebrow}
-            </p>
-
-            <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.18] tracking-tight text-[#F5F3EE] sm:text-4xl lg:text-[44px]">
-              {t.heroTitle}
-            </h1>
-
-            <p className="mt-4 text-base leading-relaxed text-[#F5F3EE]/80 sm:text-[17px]">
-              {t.heroLead}
-            </p>
-
-            {hydrated && playerName && (
-              <p className="mt-4 text-sm font-medium text-[#F5F3EE]/90">
-                {t.heroGreetingPrefix}{" "}
-                <span
-                  style={{ textDecorationColor: activeLandmark.theme.accent }}
-                  className="font-semibold underline underline-offset-4"
-                >
-                  {playerName}
-                </span>
-              </p>
-            )}
-
-            {nfcLandmark && (
-              <div
-                id="nfc-detected-banner"
-                style={{
-                  borderColor: `${activeLandmark.theme.accent}55`,
-                  backgroundColor: `${activeLandmark.theme.accent}1a`,
-                }}
-                className="mt-5 inline-flex flex-wrap items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-medium text-[#F5F3EE] sm:text-sm"
+          <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+            <div className="max-w-3xl">
+              <p
+                style={{ color: activeLandmark.theme.accent }}
+                className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-700 sm:text-xs"
               >
-                <Nfc
-                  className="h-4 w-4 shrink-0"
-                  style={{ color: activeLandmark.theme.accent }}
-                />
-                <span>{t.nfcDetectedBanner}</span>
-                <strong
-                  style={{ color: activeLandmark.theme.accent }}
-                  className="font-semibold"
+                {t.heroEyebrow}
+              </p>
+
+              <h1 className="mt-2.5 font-serif text-[26px] font-semibold leading-[1.18] tracking-tight text-[#F5F3EE] sm:mt-3 sm:text-4xl lg:text-[44px]">
+                {t.heroTitle}
+              </h1>
+
+              <p className="mt-3 text-sm leading-relaxed text-[#F5F3EE]/80 sm:mt-4 sm:text-[17px]">
+                {t.heroLead}
+              </p>
+
+              {hydrated && playerName && (
+                <p className="mt-3.5 text-xs font-medium text-[#F5F3EE]/90 sm:mt-4 sm:text-sm">
+                  {t.heroGreetingPrefix}{" "}
+                  <span
+                    style={{ textDecorationColor: activeLandmark.theme.accent }}
+                    className="font-semibold underline underline-offset-4"
+                  >
+                    {playerName}
+                  </span>
+                </p>
+              )}
+
+              {nfcLandmark && (
+                <div
+                  id="nfc-detected-banner"
+                  style={{
+                    borderColor: `${activeLandmark.theme.accent}55`,
+                    backgroundColor: `${activeLandmark.theme.accent}1a`,
+                  }}
+                  className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-2xl border px-3.5 py-2 text-xs font-medium text-[#F5F3EE] sm:mt-5 sm:px-4 sm:py-2.5 sm:text-sm"
                 >
-                  {getLandmarkName(nfcLandmark, lang)}
-                </strong>
-              </div>
-            )}
+                  <Nfc
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: activeLandmark.theme.accent }}
+                  />
+                  <span>{t.nfcDetectedBanner}</span>
+                  <strong
+                    style={{ color: activeLandmark.theme.accent }}
+                    className="font-semibold"
+                  >
+                    {getLandmarkName(nfcLandmark, lang)}
+                  </strong>
+                </div>
+              )}
+            </div>
+
+            {/* Liquid Glass Language Switcher directly on Homepage Hero */}
+            <div className="w-full shrink-0 lg:w-auto lg:pt-1">
+              <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F5F3EE]/58 lg:text-right">
+                {t.menuLanguageTitle}
+              </p>
+              <LiquidLanguageSwitcher
+                value={lang}
+                onChange={handleSelectHeroLang}
+                accentColor={activeLandmark.theme.accent}
+                layoutId="homepage-hero-liquid-lang"
+                variant="hero"
+                idPrefix="hero-lang"
+              />
+            </div>
           </div>
 
           {/* 6-Stop Interactive Quick Jump Strip */}
-          <div className="relative mt-7 border-t border-white/12 pt-5">
-            <div className="mb-3 flex items-center gap-1.5 text-xs font-medium text-[#F5F3EE]/65">
+          <div className="relative mt-5 border-t border-white/12 pt-4 sm:mt-7 sm:pt-5">
+            <div className="mb-2.5 flex items-center gap-1.5 text-xs font-medium text-[#F5F3EE]/65 sm:mb-3">
               <ArrowDown
-                className="h-3.5 w-3.5"
+                className="h-3.5 w-3.5 shrink-0"
                 style={{ color: activeLandmark.theme.accent }}
               />
               <span>{t.heroScrollHint}</span>
@@ -304,7 +339,7 @@ export function JourneyExperience() {
 
             <nav
               aria-label="Landmark quick navigation"
-              className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6"
+              className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-6"
             >
               {LANDMARKS.map((item) => {
                 const isCurrent = item.slug === activeSlug;
@@ -324,12 +359,13 @@ export function JourneyExperience() {
                         ? {
                             borderColor: item.theme.accent,
                             backgroundColor: `${item.theme.accent}24`,
+                            boxShadow: `0 6px 20px -8px ${item.theme.accent}66`,
                           }
                         : undefined
                     }
-                    className={`flex min-h-[60px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all duration-300 ${
+                    className={`flex min-h-[54px] flex-col items-start justify-center rounded-2xl border px-3 py-2 text-left transition-all duration-300 active:scale-[0.98] sm:min-h-[60px] sm:px-3.5 sm:py-2.5 ${
                       isCurrent
-                        ? "text-[#F5F3EE] shadow-sm"
+                        ? "text-[#F5F3EE]"
                         : "border-white/12 bg-white/[0.04] text-[#F5F3EE]/78 hover:border-white/28 hover:bg-white/[0.09] hover:text-white"
                     }`}
                   >
@@ -352,7 +388,7 @@ export function JourneyExperience() {
         </section>
 
         {/* 6 Landmark Scrollytelling Sections */}
-        <div className="mt-8 space-y-6 sm:mt-12 sm:space-y-10">
+        <div className="mt-6 space-y-5 sm:mt-11 sm:space-y-10">
           {LANDMARKS.map((landmark) => {
             const isActive = landmark.slug === activeSlug;
 

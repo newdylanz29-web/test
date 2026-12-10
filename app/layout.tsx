@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono, Lora } from "next/font/google";
+import { SiteProtection } from "@/components/SiteProtection";
 import { AppProvider } from "@/context/AppContext";
 import "./globals.css";
 
@@ -41,8 +42,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${beVietnam.variable} ${lora.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col selection:bg-[#EAB308] selection:text-[#13261C]">
-        <AppProvider>{children}</AppProvider>
+      <body className="min-h-full flex flex-col">
+        <AppProvider>
+          <SiteProtection />
+          {children}
+        </AppProvider>
       </body>
     </html>
   );

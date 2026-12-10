@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { ArrowRight, Globe2, UserRound, Volume2 } from "lucide-react";
+import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
 
@@ -44,9 +45,9 @@ export function WelcomeModal() {
       aria-labelledby="welcome-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-lg"
     >
-      <div className="animate-modal-reveal relative w-full max-w-lg overflow-hidden rounded-3xl border border-white/15 bg-[#122119]/95 text-[#F5F3EE] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]">
+      <div className="animate-modal-reveal relative max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-3xl border border-white/15 bg-[#122119]/96 text-[#F5F3EE] shadow-[0_32px_90px_-20px_rgba(0,0,0,0.8)]">
         {/* Top topographic ridge header band */}
-        <div className="relative overflow-hidden border-b border-white/10 bg-white/[0.04] px-6 py-6 sm:px-8">
+        <div className="relative overflow-hidden border-b border-white/10 bg-white/[0.04] px-5 py-5 sm:px-8 sm:py-6">
           <svg
             aria-hidden="true"
             viewBox="0 0 500 140"
@@ -84,67 +85,21 @@ export function WelcomeModal() {
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="space-y-6 px-6 py-6 sm:px-8 sm:py-7">
-          {/* Step 1: Choose Language */}
+        <form onSubmit={handleSubmit} className="space-y-5 px-5 py-5 sm:space-y-6 sm:px-8 sm:py-7">
+          {/* Step 1: Choose Language (Liquid Glass Sliding Selector) */}
           <div>
             <label className="mb-2.5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#F5F3EE]/75">
               <Globe2 className="h-4 w-4 text-[#EAB308]" />
               <span>{t.chooseLanguage}</span>
             </label>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-              <button
-                type="button"
-                id="welcome-lang-vi"
-                onClick={() => setLang("vi")}
-                aria-pressed={lang === "vi"}
-                className={`flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
-                  lang === "vi"
-                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
-                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
-                }`}
-              >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
-                  VI
-                </span>
-                <span className="mt-0.5 text-sm font-semibold">Tiếng Việt</span>
-              </button>
-
-              <button
-                type="button"
-                id="welcome-lang-en"
-                onClick={() => setLang("en")}
-                aria-pressed={lang === "en"}
-                className={`flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all ${
-                  lang === "en"
-                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
-                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
-                }`}
-              >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
-                  EN
-                </span>
-                <span className="mt-0.5 text-sm font-semibold">English</span>
-              </button>
-
-              <button
-                type="button"
-                id="welcome-lang-hmong"
-                onClick={() => setLang("hmong")}
-                aria-pressed={lang === "hmong"}
-                className={`col-span-2 flex min-h-[58px] flex-col items-start justify-center rounded-2xl border px-3.5 py-2.5 text-left transition-all sm:col-span-1 ${
-                  lang === "hmong"
-                    ? "border-[#EAB308] bg-[#EAB308]/16 text-[#F5F3EE] shadow-xs"
-                    : "border-white/14 bg-white/[0.04] text-[#F5F3EE]/75 hover:border-white/28"
-                }`}
-              >
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#EAB308]">
-                  Hmoob
-                </span>
-                <span className="mt-0.5 text-[13px] font-semibold leading-tight">
-                  Lug Hmoob (Tiếng Mông)
-                </span>
-              </button>
-            </div>
+            <LiquidLanguageSwitcher
+              value={lang}
+              onChange={setLang}
+              accentColor="#EAB308"
+              layoutId="welcome-modal-liquid-lang"
+              variant="modal"
+              idPrefix="welcome-lang"
+            />
           </div>
 
           {/* Step 2: Enter Name (explicit text-base / 16px to prevent iOS Safari auto-zoom) */}

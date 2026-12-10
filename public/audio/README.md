@@ -28,3 +28,7 @@
 
 - **Từ điển 10 câu Tiếng Mông cơ bản (`public/audio/hmong-basic/`)**:
   - `01.mp3` đến `10.mp3` (hoặc `01.m4a` đến `10.m4a`)
+
+- **Nhạc nền toàn trang (`public/audio/`)**:
+  - `bgm.mp3` (ưu tiên; tự động fallback sang `bgm.m4a` nếu không có `.mp3`).
+  - Tự phát lặp êm dịu và tự giảm âm lượng (auto-ducking) khi có giọng thuyết minh hoặc phát âm Tiếng Mông; có nút bật/tắt nhanh ở góc trên bên phải và trong Menu.

@@ -101,7 +101,7 @@ export function LandmarkSection({
       className="scroll-mt-20 py-4 sm:py-7"
     >
       {/* 2 columns on desktop (Left: 360°/PNG viewer, Right: Glassmorphism card), stacked on mobile */}
-      <div className="grid grid-cols-1 items-center gap-5 lg:grid-cols-[54fr_46fr] lg:gap-8">
+      <div className="grid grid-cols-1 items-center gap-4 sm:gap-5 lg:grid-cols-[54fr_46fr] lg:gap-8">
         {/* Left Column: 360° Default Panorama / PNG Frame with Framer Motion scale/opacity reveal */}
         <motion.div
           initial={{ scale: 0.94, opacity: 0.4 }}
@@ -118,7 +118,7 @@ export function LandmarkSection({
           whileInView="visible"
           viewport={{ once: false, amount: 0.35 }}
           variants={textContainerVariants}
-          className="glass-panel flex flex-col justify-between space-y-4 rounded-3xl p-5 sm:p-6"
+          className="glass-panel flex flex-col justify-between space-y-4 rounded-[24px] p-4 sm:rounded-3xl sm:p-6"
         >
           <div className="space-y-4">
             {/* Stagger Item 1: Location & Active State */}
@@ -232,14 +232,14 @@ export function LandmarkSection({
             )}
 
             {/* Standard Action Buttons (min-h-[48px]) */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
               {!(isActive && needsAudioInteraction && hasAudioFile) && (
                 <button
                   type="button"
                   id={`landmark-play-${landmark.slug}`}
                   onClick={() => onActivateAndPlay(landmark.slug)}
                   style={{ backgroundColor: accent }}
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full px-5 text-sm font-semibold text-[#111815] shadow-sm transition-transform hover:brightness-105 active:scale-[0.98]"
+                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold text-[#111815] shadow-sm transition-transform hover:brightness-105 active:scale-[0.98] sm:flex-initial sm:px-5"
                 >
                   {isActive && isAudioPlaying ? (
                     <RotateCcw className="h-4 w-4" />
@@ -257,7 +257,7 @@ export function LandmarkSection({
               <Link
                 href={`/di-tich/${landmark.slug}`}
                 id={`landmark-open-detail-${landmark.slug}`}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:border-white/38 hover:bg-white/[0.16] sm:text-sm"
+                className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:border-white/38 hover:bg-white/[0.16] sm:flex-initial sm:text-sm"
               >
                 <span>{t.landmarkOpenPageBtn}</span>
                 <ArrowUpRight className="h-4 w-4 shrink-0" style={{ color: accent }} />
@@ -268,7 +268,7 @@ export function LandmarkSection({
                 id={`landmark-nfc-${landmark.slug}`}
                 onClick={handleCopyNfcLink}
                 title={`/?place=${landmark.slug}`}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-white/16 bg-white/[0.06] px-4 font-mono text-xs font-medium text-[#F5F3EE]/82 transition-colors hover:border-white/32 hover:bg-white/[0.12] hover:text-white"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-full border border-white/16 bg-white/[0.06] px-4 font-mono text-xs font-medium text-[#F5F3EE]/82 transition-colors hover:border-white/32 hover:bg-white/[0.12] hover:text-white sm:w-auto"
               >
                 {copied ? (
                   <>

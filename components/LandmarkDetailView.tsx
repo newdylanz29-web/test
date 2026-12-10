@@ -19,6 +19,7 @@ import { AudioControlDock } from "@/components/AudioControlDock";
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import { LandmarkPanoramaViewer } from "@/components/LandmarkPanoramaViewer";
+import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
@@ -28,6 +29,7 @@ import {
   getLandmarkLocation,
   getLandmarkName,
   type Landmark,
+  type Language,
 } from "@/data/landmarks";
 import { useAudioNarrator } from "@/hooks/useAudioNarrator";
 
@@ -69,7 +71,9 @@ export function LandmarkDetailView({
     hydrated,
     hasCompletedWelcome,
     audioUnlocked,
+    setLang,
     unlockAudio,
+    setBgmDucked,
     registerAudioPrimer,
   } = useAppContext();
 
@@ -102,6 +106,16 @@ export function LandmarkDetailView({
   useEffect(() => {
     return registerAudioPrimer(narrator.primeDecks);
   }, [registerAudioPrimer, narrator.primeDecks]);
+
+  useEffect(() => {
+    setBgmDucked(narrator.isPlaying && !narrator.isMuted);
+    return () => setBgmDucked(false);
+  }, [narrator.isPlaying, narrator.isMuted, setBgmDucked]);
+
+  const handleSelectDetailLang = (nextLang: Language) => {
+    setLang(nextLang);
+    unlockAudio();
+  };
 
   const handleCopyQrLink = async () => {
     try {
@@ -143,33 +157,44 @@ export function LandmarkDetailView({
 
       {/* pb-28 ensures fixed bottom AudioControlDock never obscures navigation buttons */}
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col justify-start px-4 pb-28 pt-4 sm:px-6 sm:pt-5 lg:px-8">
-        {/* Top Breadcrumb / Visitor Greeting Strip */}
+        {/* Top Breadcrumb / Visitor Greeting & Liquid Language Strip */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.42, ease: "easeOut" }}
-          className="mb-3.5 flex flex-wrap items-center justify-between gap-2.5"
+          className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
         >
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/28 px-3.5 py-1.5 text-xs font-medium text-[#F5F3EE]/85 backdrop-blur-md">
-            <QrCode className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-            <span>{t.detailQrEyebrow}</span>
-            <span className="text-white/35">·</span>
-            <span className="font-mono font-semibold" style={{ color: accent }}>
-              {String(landmark.order).padStart(2, "0")} / 06
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/28 px-3.5 py-1.5 text-xs font-medium text-[#F5F3EE]/85 backdrop-blur-md">
+              <QrCode className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+              <span>{t.detailQrEyebrow}</span>
+              <span className="text-white/35">·</span>
+              <span className="font-mono font-semibold" style={{ color: accent }}>
+                {String(landmark.order).padStart(2, "0")} / 06
+              </span>
+            </div>
+
+            {hydrated && playerName && (
+              <p className="text-xs font-medium text-[#F5F3EE]/82 sm:text-sm">
+                {t.heroGreetingPrefix}{" "}
+                <span
+                  style={{ textDecorationColor: accent }}
+                  className="font-semibold text-[#F5F3EE] underline underline-offset-4"
+                >
+                  {playerName}
+                </span>
+              </p>
+            )}
           </div>
 
-          {hydrated && playerName && (
-            <p className="text-xs font-medium text-[#F5F3EE]/82 sm:text-sm">
-              {t.heroGreetingPrefix}{" "}
-              <span
-                style={{ textDecorationColor: accent }}
-                className="font-semibold text-[#F5F3EE] underline underline-offset-4"
-              >
-                {playerName}
-              </span>
-            </p>
-          )}
+          <LiquidLanguageSwitcher
+            value={lang}
+            onChange={handleSelectDetailLang}
+            accentColor={accent}
+            layoutId="detail-liquid-lang-pill"
+            variant="hero"
+            idPrefix="detail-lang"
+          />
         </motion.div>
 
         {/* Main 2-Column Landmark Showcase (Desktop 54/46, Stacked Mobile) */}

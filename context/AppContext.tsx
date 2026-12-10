@@ -11,20 +11,24 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import { isValidLanguage, type Language } from "@/data/landmarks";
+import { useBackgroundMusic } from "@/hooks/useBackgroundMusic";
 
 const STORAGE_KEY_NAME = "playerName";
 const STORAGE_KEY_LANG = "lang";
+const STORAGE_KEY_BGM = "bgmEnabled";
 
 interface PersistedSnapshot {
   hydrated: boolean;
   playerName: string;
   lang: Language;
+  bgmEnabled: boolean;
 }
 
 const SERVER_SNAPSHOT: PersistedSnapshot = {
   hydrated: false,
   playerName: "",
   lang: "vi",
+  bgmEnabled: true,
 };
 
 const listeners = new Set<() => void>();
@@ -33,13 +37,20 @@ let cachedClientSnapshot: PersistedSnapshot | null = null;
 function readStorageSnapshot(): PersistedSnapshot {
   let playerName = "";
   let lang: Language = "vi";
+  let bgmEnabled = true;
 
   try {
     const rawName = window.localStorage.getItem(STORAGE_KEY_NAME) ?? "";
     const rawLang = window.localStorage.getItem(STORAGE_KEY_LANG);
+    const rawBgm = window.localStorage.getItem(STORAGE_KEY_BGM);
     playerName = rawName.trim();
     if (isValidLanguage(rawLang)) {
       lang = rawLang;
+    }
+    if (rawBgm === "false") {
+      bgmEnabled = false;
+    } else if (rawBgm === "true") {
+      bgmEnabled = true;
     }
   } catch {
     // localStorage may be restricted in private/embedded browsing modes
@@ -49,12 +60,13 @@ function readStorageSnapshot(): PersistedSnapshot {
     cachedClientSnapshot &&
     cachedClientSnapshot.hydrated === true &&
     cachedClientSnapshot.playerName === playerName &&
-    cachedClientSnapshot.lang === lang
+    cachedClientSnapshot.lang === lang &&
+    cachedClientSnapshot.bgmEnabled === bgmEnabled
   ) {
     return cachedClientSnapshot;
   }
 
-  cachedClientSnapshot = { hydrated: true, playerName, lang };
+  cachedClientSnapshot = { hydrated: true, playerName, lang, bgmEnabled };
   return cachedClientSnapshot;
 }
 
@@ -69,7 +81,8 @@ function subscribeStorage(listener: () => void) {
     if (
       event.key === null ||
       event.key === STORAGE_KEY_NAME ||
-      event.key === STORAGE_KEY_LANG
+      event.key === STORAGE_KEY_LANG ||
+      event.key === STORAGE_KEY_BGM
     ) {
       cachedClientSnapshot = null;
       listener();
@@ -93,19 +106,26 @@ interface AppContextValue {
   hasCompletedWelcome: boolean;
   audioUnlocked: boolean;
   isEditNameOpen: boolean;
+  bgmEnabled: boolean;
+  bgmPlaying: boolean;
+  bgmLoading: boolean;
+  bgmMissing: boolean;
+  bgmNeedsInteraction: boolean;
   setLang: (nextLang: Language) => void;
   setPlayerName: (nextName: string) => void;
   completeWelcome: (name: string, selectedLang: Language) => void;
   unlockAudio: () => void;
   openEditName: () => void;
   closeEditName: () => void;
+  toggleBgm: () => void;
+  setBgmDucked: (ducked: boolean) => void;
   registerAudioPrimer: (primer: () => void) => () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const { hydrated, playerName, lang } = useSyncExternalStore(
+  const { hydrated, playerName, lang, bgmEnabled } = useSyncExternalStore(
     subscribeStorage,
     readStorageSnapshot,
     getServerSnapshot
@@ -114,6 +134,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [audioUnlocked, setAudioUnlocked] = useState<boolean>(false);
   const [isEditNameOpen, setIsEditNameOpen] = useState<boolean>(false);
   const audioPrimersRef = useRef<Set<() => void>>(new Set());
+
+  const persistBgmEnabled = useCallback((next: boolean) => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_BGM, next ? "true" : "false");
+    } catch {
+      // Ignore storage errors
+    }
+    emitStorageChange();
+  }, []);
+
+  const {
+    bgmPlaying,
+    bgmLoading,
+    bgmMissing,
+    bgmNeedsInteraction,
+    toggleBgm,
+    primeBgm,
+    setBgmDucked,
+  } = useBackgroundMusic({
+    enabled: hydrated && bgmEnabled,
+    onSetEnabled: persistBgmEnabled,
+  });
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -171,14 +213,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       emitStorageChange();
       setAudioUnlocked(true);
       runAudioPrimers();
+      primeBgm();
     },
-    [runAudioPrimers]
+    [primeBgm, runAudioPrimers]
   );
 
   const unlockAudio = useCallback(() => {
     runAudioPrimers();
+    primeBgm();
     setAudioUnlocked(true);
-  }, [runAudioPrimers]);
+  }, [primeBgm, runAudioPrimers]);
 
   const openEditName = useCallback(() => setIsEditNameOpen(true), []);
   const closeEditName = useCallback(() => setIsEditNameOpen(false), []);
@@ -191,12 +235,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       hasCompletedWelcome: hydrated && playerName.trim().length > 0,
       audioUnlocked,
       isEditNameOpen,
+      bgmEnabled,
+      bgmPlaying,
+      bgmLoading,
+      bgmMissing,
+      bgmNeedsInteraction,
       setLang,
       setPlayerName,
       completeWelcome,
       unlockAudio,
       openEditName,
       closeEditName,
+      toggleBgm,
+      setBgmDucked,
       registerAudioPrimer,
     }),
     [
@@ -205,6 +256,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       hydrated,
       audioUnlocked,
       isEditNameOpen,
+      bgmEnabled,
+      bgmPlaying,
+      bgmLoading,
+      bgmMissing,
+      bgmNeedsInteraction,
+      toggleBgm,
+      setBgmDucked,
       setLang,
       setPlayerName,
       completeWelcome,

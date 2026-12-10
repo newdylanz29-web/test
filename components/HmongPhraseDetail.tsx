@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -13,6 +13,7 @@ import {
 import { EditNameModal } from "@/components/EditNameModal";
 import { Header } from "@/components/Header";
 import { HmongIllustration } from "@/components/HmongIllustration";
+import { useAppContext } from "@/context/AppContext";
 import type { HmongPhrase, HmongPhraseId } from "@/data/hmongPhrases";
 import { useHmongAudio } from "@/hooks/useHmongAudio";
 
@@ -27,10 +28,16 @@ export function HmongPhraseDetail({
   prevId,
   nextId,
 }: HmongPhraseDetailProps) {
+  const { setBgmDucked } = useAppContext();
   const audio = useHmongAudio();
   const isPlaying = audio.playingId === phrase.id;
   const isLoading = audio.loadingId === phrase.id;
   const isMissing = audio.missingId === phrase.id;
+
+  useEffect(() => {
+    setBgmDucked(audio.playingId !== null);
+    return () => setBgmDucked(false);
+  }, [audio.playingId, setBgmDucked]);
 
   return (
     <div className="relative isolate flex min-h-screen flex-col">

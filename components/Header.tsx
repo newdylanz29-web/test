@@ -1,16 +1,25 @@
 "use client";
 
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   BookOpenText,
+  ChevronRight,
   Compass,
+  Globe2,
+  Loader2,
+  Music,
   PencilLine,
   Trophy,
   User,
+  VolumeX,
 } from "lucide-react";
+import { LiquidLanguageSwitcher } from "@/components/LiquidLanguageSwitcher";
 import { useAppContext } from "@/context/AppContext";
 import { getUiCopy } from "@/data/i18n";
+import type { Language } from "@/data/landmarks";
 
 interface HeaderProps {
   accentColor?: string;
@@ -22,35 +31,93 @@ export function Header({
   standaloneVietnamese = false,
 }: HeaderProps) {
   const pathname = usePathname();
-  const { playerName, lang, hydrated, setLang, unlockAudio, openEditName } =
-    useAppContext();
+  const {
+    playerName,
+    lang,
+    hydrated,
+    bgmEnabled,
+    bgmPlaying,
+    bgmLoading,
+    bgmMissing,
+    bgmNeedsInteraction,
+    setLang,
+    unlockAudio,
+    openEditName,
+    toggleBgm,
+  } = useAppContext();
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
   const effectiveLang = standaloneVietnamese ? "vi" : lang;
   const t = getUiCopy(effectiveLang);
-  const isQuizPage = pathname?.startsWith("/giai-do");
-  const isDictPage = pathname?.startsWith("/tieng-mong");
 
-  const handleSelectLang = (nextLang: "vi" | "en" | "hmong") => {
+  const isQuizPage = Boolean(pathname?.startsWith("/giai-do"));
+  const isDictPage = Boolean(pathname?.startsWith("/tieng-mong"));
+  const isHomeOrDetail = !isQuizPage && !isDictPage;
+
+  // Close menu on Escape key & lock background scroll cleanly while open
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
+
+  const handleSelectLang = (nextLang: Language) => {
     setLang(nextLang);
     unlockAudio();
   };
 
+  const handleOpenEditName = () => {
+    setIsMenuOpen(false);
+    openEditName();
+  };
+
+  const userInitial =
+    hydrated && playerName ? playerName.trim().charAt(0).toUpperCase() : "";
+
+  const isBgmActiveVisual = bgmEnabled && bgmPlaying && !bgmMissing;
+  const bgmStatusText = bgmMissing
+    ? t.menuBgmMissing
+    : !bgmEnabled
+    ? t.menuBgmOff
+    : bgmNeedsInteraction && !bgmPlaying
+    ? t.menuBgmTapToStart
+    : t.menuBgmOn;
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/12 bg-black/40 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-3.5 py-2.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:gap-4 lg:px-8">
-        {/* Top Row on Mobile / Left on Desktop: Brand + Quick VI|EN & Edit Name */}
-        <div className="flex items-center justify-between gap-2.5 lg:min-w-0">
+    <>
+      <header className="sticky top-0 z-40 border-b border-white/12 bg-black/45 backdrop-blur-2xl">
+        <div className="mx-auto flex h-[64px] max-w-7xl items-center justify-between gap-2.5 px-3.5 sm:h-[68px] sm:px-6 lg:px-8">
+          {/* Brand Logo & Title */}
           <Link
             href="/"
             id="header-brand-link"
-            className="group flex min-h-[48px] min-w-0 items-center gap-3 focus:outline-none"
+            onClick={() => setIsMenuOpen(false)}
+            className="group flex min-h-[48px] min-w-0 items-center gap-2.5 focus:outline-none sm:gap-3"
           >
             <div
-              style={{ borderColor: `${accentColor}55` }}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white/[0.08] text-[#F5F3EE] shadow-sm transition-transform duration-200 group-hover:scale-[1.03]"
+              style={{
+                borderColor: `${accentColor}58`,
+                boxShadow: `inset 0 1px 0 rgba(255,255,255,0.18), 0 0 20px -6px ${accentColor}66`,
+              }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-white/[0.08] text-[#F5F3EE] transition-transform duration-200 group-hover:scale-[1.04]"
             >
               <svg
-                width="22"
-                height="22"
+                width="21"
+                height="21"
                 viewBox="0 0 24 24"
                 fill="none"
                 aria-hidden="true"
@@ -74,177 +141,433 @@ export function Header({
               <p className="truncate font-serif text-sm font-semibold tracking-tight text-[#F5F3EE] sm:text-base">
                 {t.schoolName}
               </p>
-              <p className="truncate text-[11px] font-medium text-[#F5F3EE]/68 sm:text-xs">
+              <p className="truncate text-[11px] font-medium text-[#F5F3EE]/65 sm:text-xs">
                 {t.boothSubtitle}
               </p>
             </div>
           </Link>
 
-          {/* Compact mobile-visible Language Switcher (VI | EN | Hmoob) — hidden on isolated /tieng-mong branch */}
-          {!standaloneVietnamese && (
-            <div
-              role="group"
-              aria-label="Language switcher"
-              className="inline-flex min-h-[48px] shrink-0 items-center rounded-full border border-white/15 bg-white/[0.07] p-1 text-xs font-semibold lg:hidden"
-            >
-              <button
-                type="button"
-                id="header-lang-vi-mobile"
-                onClick={() => handleSelectLang("vi")}
-                aria-pressed={lang === "vi"}
-                className={`min-h-[40px] min-w-[36px] rounded-full px-2.5 transition-all ${
-                  lang === "vi"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
-              >
-                VI
-              </button>
-              <button
-                type="button"
-                id="header-lang-en-mobile"
-                onClick={() => handleSelectLang("en")}
-                aria-pressed={lang === "en"}
-                className={`min-h-[40px] min-w-[36px] rounded-full px-2.5 transition-all ${
-                  lang === "en"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                id="header-lang-hmong-mobile"
-                onClick={() => handleSelectLang("hmong")}
-                aria-pressed={lang === "hmong"}
-                className={`min-h-[40px] rounded-full px-2.5 transition-all ${
-                  lang === "hmong"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
-              >
-                Hmoob
-              </button>
-            </div>
-          )}
-        </div>
-
-        {/* Navigation & Controls Row (all >= 48px touch targets) */}
-        <nav
-          aria-label="Primary navigation"
-          className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap"
-        >
-          {/* Edit Player Name Button */}
-          {hydrated && playerName && (
-            <button
+          {/* Right Controls: Quick BGM Toggle + Single Unified Expanding Menu Button */}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* 1-Tap Background Music Toggle Button (min 48px touch target) */}
+            <motion.button
               type="button"
-              id="header-edit-name-btn"
-              onClick={openEditName}
-              title={t.editNameLabel}
-              className="group inline-flex min-h-[48px] max-w-[165px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.07] px-3.5 text-xs font-medium text-[#F5F3EE] transition-colors hover:border-white/30 hover:bg-white/[0.12] sm:max-w-[190px] sm:text-sm"
+              id="header-bgm-toggle-btn"
+              onClick={toggleBgm}
+              whileTap={{ scale: 0.94 }}
+              aria-pressed={isBgmActiveVisual}
+              aria-label={
+                isBgmActiveVisual ? t.bgmToggleOffTitle : t.bgmToggleOnTitle
+              }
+              title={
+                bgmMissing
+                  ? t.menuBgmMissing
+                  : isBgmActiveVisual
+                  ? t.bgmToggleOffTitle
+                  : t.bgmToggleOnTitle
+              }
+              style={
+                isBgmActiveVisual
+                  ? {
+                      borderColor: `${accentColor}66`,
+                      backgroundColor: `${accentColor}20`,
+                    }
+                  : undefined
+              }
+              className={`inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-full border px-3 text-xs font-semibold transition-all ${
+                isBgmActiveVisual
+                  ? "text-[#F5F3EE] shadow-sm"
+                  : "border-white/16 bg-white/[0.07] text-[#F5F3EE]/78 hover:border-white/30 hover:bg-white/[0.13] hover:text-white"
+              }`}
             >
-              <User
-                className="h-4 w-4 shrink-0"
-                style={{ color: accentColor }}
-              />
-              <span className="truncate">{playerName}</span>
-              <PencilLine className="h-3.5 w-3.5 shrink-0 text-[#F5F3EE]/55 transition-colors group-hover:text-[#F5F3EE]" />
-            </button>
-          )}
+              {bgmLoading ? (
+                <Loader2
+                  className="h-4 w-4 animate-spin"
+                  style={{ color: accentColor }}
+                />
+              ) : isBgmActiveVisual ? (
+                <span
+                  className="flex h-4 items-end gap-[2.5px]"
+                  aria-hidden="true"
+                >
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="eq-bar h-3 w-[2.5px] rounded-full"
+                  />
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="eq-bar eq-bar-delay-1 h-4 w-[2.5px] rounded-full"
+                  />
+                  <span
+                    style={{ backgroundColor: accentColor }}
+                    className="eq-bar eq-bar-delay-2 h-2.5 w-[2.5px] rounded-full"
+                  />
+                </span>
+              ) : bgmEnabled && !bgmMissing ? (
+                <Music className="h-4 w-4" style={{ color: accentColor }} />
+              ) : (
+                <VolumeX className="h-4 w-4 text-[#F5F3EE]/60" />
+              )}
 
-          {/* Desktop Language Switcher (VI | EN | Hmoob) — hidden on isolated /tieng-mong branch */}
-          {!standaloneVietnamese && (
-            <div
-              role="group"
-              aria-label="Language switcher"
-              className="hidden min-h-[48px] shrink-0 items-center rounded-full border border-white/15 bg-white/[0.07] p-1 text-xs font-semibold lg:inline-flex"
+              <span className="hidden sm:inline">
+                {isBgmActiveVisual
+                  ? t.menuBgmOn
+                  : bgmEnabled && bgmNeedsInteraction && !bgmMissing
+                  ? t.menuBgmTitle
+                  : t.menuBgmOff}
+              </span>
+            </motion.button>
+
+            {/* Unified Big-Tech Expanding Menu Trigger (Name + Language + Hmong Dict + Quiz) */}
+            <motion.button
+              type="button"
+              id="header-unified-menu-btn"
+              onClick={() => setIsMenuOpen((prev) => !prev)}
+              whileTap={{ scale: 0.95 }}
+              aria-expanded={isMenuOpen}
+              aria-controls="header-mega-menu"
+              aria-label={isMenuOpen ? t.menuCloseLabel : t.menuBtnLabel}
+              style={
+                isMenuOpen
+                  ? {
+                      borderColor: `${accentColor}75`,
+                      backgroundColor: `${accentColor}24`,
+                    }
+                  : undefined
+              }
+              className={`inline-flex min-h-[48px] items-center gap-2.5 rounded-full border px-3.5 text-xs font-semibold text-[#F5F3EE] transition-all sm:px-4 sm:text-sm ${
+                isMenuOpen
+                  ? "shadow-md"
+                  : "border-white/18 bg-white/[0.09] hover:border-white/34 hover:bg-white/[0.15]"
+              }`}
             >
-              <button
-                type="button"
-                id="header-lang-vi"
-                onClick={() => handleSelectLang("vi")}
-                aria-pressed={lang === "vi"}
-                className={`min-h-[38px] rounded-full px-3 transition-all ${
-                  lang === "vi"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
+              {/* Compact User Initial Avatar Badge */}
+              {userInitial && (
+                <span
+                  style={{
+                    backgroundColor: accentColor,
+                    color: "#0F1915",
+                  }}
+                  className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold shadow-xs"
+                >
+                  {userInitial}
+                </span>
+              )}
+
+              <span className="font-semibold tracking-tight">
+                {isMenuOpen ? t.menuCloseLabel : t.menuBtnLabel}
+              </span>
+
+              {/* Smooth animated 2-line hamburger -> X glyph */}
+              <span
+                aria-hidden="true"
+                className="relative flex h-4 w-4 flex-col items-center justify-center"
               >
-                VI
-              </button>
-              <button
-                type="button"
-                id="header-lang-en"
-                onClick={() => handleSelectLang("en")}
-                aria-pressed={lang === "en"}
-                className={`min-h-[38px] rounded-full px-3 transition-all ${
-                  lang === "en"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
+                <motion.span
+                  animate={
+                    isMenuOpen
+                      ? { rotate: 45, y: 0 }
+                      : { rotate: 0, y: -3.2 }
+                  }
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className="absolute h-[1.75px] w-4 rounded-full bg-current"
+                />
+                <motion.span
+                  animate={
+                    isMenuOpen
+                      ? { rotate: -45, y: 0 }
+                      : { rotate: 0, y: 3.2 }
+                  }
+                  transition={{ type: "spring", stiffness: 420, damping: 28 }}
+                  className="absolute h-[1.75px] w-4 rounded-full bg-current"
+                />
+              </span>
+            </motion.button>
+          </div>
+        </div>
+      </header>
+
+      {/* Single-Click Expanding Liquid Glass Mega-Menu */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <div className="fixed inset-0 z-50">
+            {/* Soft dimmed backdrop */}
+            <motion.button
+              type="button"
+              aria-label={t.menuCloseLabel}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsMenuOpen(false)}
+              className="fixed inset-0 cursor-default bg-black/55 backdrop-blur-[4px]"
+            />
+
+            {/* Floating Menu Container aligned cleanly beneath header */}
+            <div className="pointer-events-none relative mx-auto flex max-w-7xl justify-end px-3 pt-[72px] sm:px-6 sm:pt-[78px] lg:px-8">
+              <motion.div
+                id="header-mega-menu"
+                role="dialog"
+                aria-modal="true"
+                aria-label={t.menuBtnLabel}
+                initial={{ opacity: 0, y: -14, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.97 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 380,
+                  damping: 30,
+                  mass: 0.85,
+                }}
+                className="menu-glass-surface pointer-events-auto max-h-[calc(100dvh-88px)] w-full overflow-y-auto rounded-[28px] p-4 text-[#F5F3EE] sm:w-[410px] sm:p-5"
               >
-                EN
-              </button>
-              <button
-                type="button"
-                id="header-lang-hmong"
-                onClick={() => handleSelectLang("hmong")}
-                aria-pressed={lang === "hmong"}
-                className={`min-h-[38px] rounded-full px-3 transition-all ${
-                  lang === "hmong"
-                    ? "bg-[#F5F3EE] text-[#111815] shadow-xs"
-                    : "text-[#F5F3EE]/75 hover:text-white"
-                }`}
-              >
-                Hmoob
-              </button>
+                <div className="space-y-4">
+                  {/* 1. Visitor Profile & Edit Name */}
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.05] px-3.5 py-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div
+                        style={{
+                          backgroundColor: `${accentColor}24`,
+                          borderColor: `${accentColor}55`,
+                          color: accentColor,
+                        }}
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border font-serif text-base font-bold"
+                      >
+                        {userInitial || <User className="h-5 w-5" />}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#F5F3EE]/55">
+                          {t.menuProfileTitle}
+                        </p>
+                        <p className="truncate font-serif text-base font-semibold text-[#F5F3EE]">
+                          {hydrated && playerName
+                            ? playerName
+                            : t.menuGuestName}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      id="header-edit-name-btn"
+                      onClick={handleOpenEditName}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-white/18 bg-white/[0.08] px-3.5 text-xs font-semibold text-[#F5F3EE] transition-colors hover:border-white/32 hover:bg-white/[0.16]"
+                    >
+                      <PencilLine
+                        className="h-3.5 w-3.5"
+                        style={{ color: accentColor }}
+                      />
+                      <span>{t.editNameLabel}</span>
+                    </button>
+                  </div>
+
+                  {/* 2. Liquid Sliding Language Switcher (hidden on isolated /tieng-mong branch) */}
+                  {!standaloneVietnamese && (
+                    <div className="space-y-2">
+                      <p className="flex items-center gap-1.5 px-1 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#F5F3EE]/60">
+                        <Globe2
+                          className="h-3.5 w-3.5"
+                          style={{ color: accentColor }}
+                        />
+                        <span>{t.menuLanguageTitle}</span>
+                      </p>
+                      <LiquidLanguageSwitcher
+                        value={lang}
+                        onChange={handleSelectLang}
+                        accentColor={accentColor}
+                        layoutId="menu-liquid-lang-pill"
+                        variant="menu"
+                        idPrefix="header-lang"
+                      />
+                    </div>
+                  )}
+
+                  {/* 3. Main Exhibition Destinations (Home, Hmong Dict, Quiz Arena) */}
+                  <div className="space-y-2">
+                    <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.13em] text-[#F5F3EE]/60">
+                      {t.menuNavigationTitle}
+                    </p>
+
+                    <nav
+                      aria-label="Primary navigation"
+                      className="space-y-2"
+                    >
+                      {/* Home / Diorama Journey */}
+                      <Link
+                        href="/"
+                        id="header-home-nav-btn"
+                        onClick={() => setIsMenuOpen(false)}
+                        style={
+                          isHomeOrDetail
+                            ? {
+                                borderColor: `${accentColor}60`,
+                                backgroundColor: `${accentColor}16`,
+                              }
+                            : undefined
+                        }
+                        className={`group flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all ${
+                          isHomeOrDetail
+                            ? "text-white"
+                            : "border-white/10 bg-white/[0.04] text-[#F5F3EE] hover:border-white/25 hover:bg-white/[0.09]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            style={{
+                              backgroundColor: `${accentColor}22`,
+                              color: accentColor,
+                            }}
+                            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                          >
+                            <Compass className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {t.headerHomeBtn}
+                            </span>
+                            <span className="block truncate text-xs text-[#F5F3EE]/65">
+                              {t.menuHomeDesc}
+                            </span>
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#F5F3EE]/45 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                      </Link>
+
+                      {/* Hmong Dictionary (/tieng-mong) */}
+                      <Link
+                        href="/tieng-mong"
+                        id="header-dict-nav-btn"
+                        onClick={() => setIsMenuOpen(false)}
+                        className={`group flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all ${
+                          isDictPage
+                            ? "border-[#34D399]/60 bg-[#34D399]/16 text-white"
+                            : "border-white/10 bg-white/[0.04] text-[#F5F3EE] hover:border-[#34D399]/40 hover:bg-white/[0.09]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#34D399]/20 text-[#34D399]">
+                            <BookOpenText className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {t.headerDictionaryBtn}
+                            </span>
+                            <span className="block truncate text-xs text-[#F5F3EE]/65">
+                              {t.menuDictDesc}
+                            </span>
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#F5F3EE]/45 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                      </Link>
+
+                      {/* Quiz Arena (/giai-do) */}
+                      <Link
+                        href="/giai-do"
+                        id="header-quiz-nav-btn"
+                        onClick={() => setIsMenuOpen(false)}
+                        className={`group flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all ${
+                          isQuizPage
+                            ? "border-[#EAB308]/70 bg-[#EAB308]/20 text-white"
+                            : "border-[#EAB308]/25 bg-[#EAB308]/10 text-[#F5F3EE] hover:border-[#EAB308]/55 hover:bg-[#EAB308]/18"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EAB308] text-[#111815] shadow-xs">
+                            <Trophy className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {t.headerQuizBtn}
+                            </span>
+                            <span className="block truncate text-xs text-[#F5F3EE]/72">
+                              {t.menuQuizDesc}
+                            </span>
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#EAB308] transition-transform group-hover:translate-x-0.5" />
+                      </Link>
+                    </nav>
+                  </div>
+
+                  {/* 4. Ambient Background Music Control Row */}
+                  <div className="border-t border-white/10 pt-3">
+                    <button
+                      type="button"
+                      id="menu-bgm-toggle-row"
+                      onClick={toggleBgm}
+                      role="switch"
+                      aria-checked={isBgmActiveVisual}
+                      className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-left transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          style={
+                            isBgmActiveVisual
+                              ? {
+                                  backgroundColor: `${accentColor}24`,
+                                  color: accentColor,
+                                }
+                              : undefined
+                          }
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                            isBgmActiveVisual
+                              ? ""
+                              : "bg-white/10 text-[#F5F3EE]/65"
+                          }`}
+                        >
+                          {bgmLoading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : isBgmActiveVisual ? (
+                            <Music className="h-4 w-4" />
+                          ) : (
+                            <VolumeX className="h-4 w-4" />
+                          )}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-[#F5F3EE]">
+                            {t.menuBgmTitle}
+                          </span>
+                          <span
+                            className={`block truncate text-[11px] ${
+                              bgmMissing
+                                ? "font-mono text-[#FDE68A]/85"
+                                : "text-[#F5F3EE]/62"
+                            }`}
+                          >
+                            {bgmStatusText}
+                          </span>
+                        </span>
+                      </div>
+
+                      {/* Spring-animated iOS-style switch */}
+                      <span
+                        style={{
+                          backgroundColor: isBgmActiveVisual
+                            ? accentColor
+                            : "rgba(255,255,255,0.18)",
+                        }}
+                        className="relative flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300"
+                      >
+                        <motion.span
+                          layout
+                          transition={{
+                            type: "spring",
+                            stiffness: 450,
+                            damping: 30,
+                          }}
+                          className={`h-6 w-6 rounded-full bg-white shadow-sm ${
+                            isBgmActiveVisual ? "ml-auto" : "mr-auto"
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
             </div>
-          )}
-
-          {/* Return to Home button when viewing quiz or dictionary subpages */}
-          {(isQuizPage || isDictPage) && (
-            <Link
-              href="/"
-              id="header-home-nav-btn"
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/15 bg-white/[0.08] px-4 text-xs font-semibold text-[#F5F3EE] transition-colors hover:bg-white/[0.15] sm:text-sm"
-            >
-              <Compass className="h-4 w-4 shrink-0" style={{ color: accentColor }} />
-              <span>{t.headerHomeBtn}</span>
-            </Link>
-          )}
-
-          {/* Hmong Dictionary Button (/tieng-mong) — min-h-[48px] */}
-          <Link
-            href="/tieng-mong"
-            id="header-dict-nav-btn"
-            className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border px-4 text-xs font-semibold transition-all sm:flex-initial sm:text-sm ${
-              isDictPage
-                ? "border-[#34D399]/60 bg-[#34D399]/20 text-white"
-                : "border-white/16 bg-white/[0.08] text-[#F5F3EE] hover:border-white/32 hover:bg-white/[0.15]"
-            }`}
-          >
-            <BookOpenText className="h-4 w-4 shrink-0 text-[#34D399]" />
-            <span className="hidden sm:inline">{t.headerDictionaryBtn}</span>
-            <span className="sm:hidden">{t.headerDictionaryShort}</span>
-          </Link>
-
-          {/* Quiz Arena Button (/giai-do) — min-h-[48px] */}
-          <Link
-            href="/giai-do"
-            id="header-quiz-nav-btn"
-            className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold shadow-sm transition-all sm:flex-initial sm:text-sm ${
-              isQuizPage
-                ? "bg-[#EAB308] text-[#111815]"
-                : "bg-[#EAB308] text-[#111815] hover:bg-[#facc15]"
-            }`}
-          >
-            <Trophy className="h-4 w-4 shrink-0" />
-            <span className="hidden sm:inline">{t.headerQuizBtn}</span>
-            <span className="sm:hidden">{t.headerQuizShort}</span>
-          </Link>
-        </nav>
-      </div>
-    </header>
+          </div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
