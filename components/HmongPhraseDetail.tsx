@@ -32,14 +32,52 @@ export function HmongPhraseDetail({
 }: HmongPhraseDetailProps) {
   const { setBgmDucked } = useAppContext();
   const audio = useHmongAudio();
-  const isPlaying = audio.playingId === phrase.id;
-  const isLoading = audio.loadingId === phrase.id;
-  const isMissing = audio.missingId === phrase.id;
+  const { playingId, loadingId, missingId, needsInteractionId, playPhrase } =
+    audio;
 
   useEffect(() => {
-    setBgmDucked(audio.playingId !== null);
+    setBgmDucked(playingId !== null);
     return () => setBgmDucked(false);
-  }, [audio.playingId, setBgmDucked]);
+  }, [playingId, setBgmDucked]);
+
+  // Auto-play authentic Hmong pronunciation as soon as /tieng-mong/[id] opens
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) {
+        playPhrase(phrase.id);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [phrase.id, playPhrase]);
+
+  // If mobile browser blocked cold-tab autoplay, play on first tap anywhere on page
+  useEffect(() => {
+    if (needsInteractionId !== phrase.id) return;
+
+    const handleFirstGesture = (event: Event) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest("#hmong-detail-play-btn")) return;
+      playPhrase(phrase.id);
+    };
+
+    window.addEventListener("pointerdown", handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", handleFirstGesture, { capture: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture, true);
+      window.removeEventListener("keydown", handleFirstGesture, true);
+    };
+  }, [needsInteractionId, phrase.id, playPhrase]);
+
+  const isPlaying = playingId === phrase.id;
+  const isLoading = loadingId === phrase.id;
+  const isMissing = missingId === phrase.id;
 
   return (
     <div className="relative isolate flex min-h-screen flex-col text-[#3B1E18]">

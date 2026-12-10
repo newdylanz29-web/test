@@ -302,6 +302,33 @@ export function useBackgroundMusic({
     };
   }, [cancelFade, ensureAudio]);
 
+  // If browser autoplay policy blocked BGM on initial page load, auto-start on the
+  // user's very first tap/click/keypress (unless they clicked the BGM off button).
+  useEffect(() => {
+    if (!enabled || !bgmNeedsInteraction || bgmPlaying || bgmMissing) {
+      return;
+    }
+
+    const handleFirstGesture = (event: Event) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target?.closest("#header-bgm-toggle-btn, #menu-bgm-toggle-row")) {
+        return;
+      }
+      primeBgm();
+    };
+
+    window.addEventListener("pointerdown", handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", handleFirstGesture, { capture: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture, true);
+      window.removeEventListener("keydown", handleFirstGesture, true);
+    };
+  }, [bgmMissing, bgmNeedsInteraction, bgmPlaying, enabled, primeBgm]);
+
   const setBgmDucked = useCallback(
     (ducked: boolean) => {
       duckedRef.current = ducked;

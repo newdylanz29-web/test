@@ -7,6 +7,7 @@ export interface HmongAudioPlayerState {
   playingId: HmongPhraseId | null;
   loadingId: HmongPhraseId | null;
   missingId: HmongPhraseId | null;
+  needsInteractionId: HmongPhraseId | null;
   playPhrase: (id: HmongPhraseId) => void;
   stop: () => void;
 }
@@ -35,6 +36,8 @@ export function useHmongAudio(): HmongAudioPlayerState {
   const [playingId, setPlayingId] = useState<HmongPhraseId | null>(null);
   const [loadingId, setLoadingId] = useState<HmongPhraseId | null>(null);
   const [missingId, setMissingId] = useState<HmongPhraseId | null>(null);
+  const [needsInteractionId, setNeedsInteractionId] =
+    useState<HmongPhraseId | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlCacheRef = useRef<Map<HmongPhraseId, string | null>>(new Map());
@@ -109,6 +112,7 @@ export function useHmongAudio(): HmongAudioPlayerState {
     }
     setLoadingId(null);
     setPlayingId(null);
+    setNeedsInteractionId(null);
   }, []);
 
   const playPhrase = useCallback(
@@ -120,9 +124,10 @@ export function useHmongAudio(): HmongAudioPlayerState {
       el.pause();
       setPlayingId(null);
       setMissingId(null);
+      setNeedsInteractionId(null);
       setLoadingId(id);
 
-      void resolveAudioUrl(id).then(async (url) => {
+      const startWithUrl = (url: string | null) => {
         if (seq !== requestSeqRef.current) return;
 
         if (!url) {
@@ -131,21 +136,41 @@ export function useHmongAudio(): HmongAudioPlayerState {
           return;
         }
 
-        el.src = url;
-        el.currentTime = 0;
-        try {
-          await el.play();
-          if (seq !== requestSeqRef.current) {
-            el.pause();
-            return;
-          }
-          setLoadingId(null);
-          setPlayingId(id);
-        } catch {
-          if (seq !== requestSeqRef.current) return;
-          setLoadingId(null);
-          setPlayingId(null);
+        const absoluteUrl = new URL(url, window.location.origin).href;
+        if (el.src !== absoluteUrl) {
+          el.src = url;
         }
+        el.currentTime = 0;
+
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.then === "function") {
+          playPromise
+            .then(() => {
+              if (seq !== requestSeqRef.current) {
+                el.pause();
+                return;
+              }
+              setLoadingId(null);
+              setPlayingId(id);
+              setNeedsInteractionId(null);
+            })
+            .catch(() => {
+              if (seq !== requestSeqRef.current) return;
+              setLoadingId(null);
+              setPlayingId(null);
+              setNeedsInteractionId(id);
+            });
+        }
+      };
+
+      // When URL is already cached, invoke el.play() synchronously inside user tap gesture (iOS Safari safe)
+      if (urlCacheRef.current.has(id)) {
+        startWithUrl(urlCacheRef.current.get(id) ?? null);
+        return;
+      }
+
+      void resolveAudioUrl(id).then((url) => {
+        startWithUrl(url);
       });
     },
     [ensureAudio, resolveAudioUrl]
@@ -155,6 +180,7 @@ export function useHmongAudio(): HmongAudioPlayerState {
     playingId,
     loadingId,
     missingId,
+    needsInteractionId,
     playPhrase,
     stop,
   };

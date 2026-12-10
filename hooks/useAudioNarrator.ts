@@ -168,8 +168,10 @@ export function useAudioNarrator({
         const p = audio.play();
         if (p && typeof p.then === "function") {
           p.then(() => {
-            audio.pause();
-            audio.currentTime = 0;
+            if (audio.src.startsWith("data:")) {
+              audio.pause();
+              audio.currentTime = 0;
+            }
           }).catch(() => {
             // Ignored if browser still restricts until explicit play
           });
@@ -521,6 +523,67 @@ export function useAudioNarrator({
     onUnlockAudio();
     void loadAndTransitionTrack(activeSlug, lang, true, true);
   }, [activeSlug, lang, loadAndTransitionTrack, onUnlockAudio, primeDecks]);
+
+  // If browser autoplay policy blocked initial playback on open, automatically unlock
+  // and start voiceover on the user's very first tap/click/keypress anywhere on the page.
+  useEffect(() => {
+    if (!needsInteraction || !hasAudioFile || !audioUnlocked || !activeSlug) {
+      return;
+    }
+
+    const handleFirstGesture = (event: Event) => {
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (
+        target?.closest(
+          "#audio-mute-btn, #audio-mute-btn-mobile, #audio-play-pause-btn, #audio-play-pause-btn-mobile, #audio-enable-btn, #audio-enable-btn-mobile, #detail-autoplay-unlock-btn, [id^='landmark-autoplay-unlock-']"
+        )
+      ) {
+        return;
+      }
+
+      const decks = ensureDecks();
+      if (!decks) return;
+      const deckIdx = activeDeckIdxRef.current;
+      const activeDeck = decks[deckIdx];
+
+      if (activeDeck.src && !activeDeck.src.startsWith("data:") && activeDeck.paused) {
+        activeDeck.muted = isMutedRef.current;
+        activeDeck
+          .play()
+          .then(() => {
+            setIsPlaying(true);
+            setNeedsInteraction(false);
+            onUnlockAudio();
+            fadeDeckVolume(deckIdx, 0, isMutedRef.current ? 0 : 1, FADE_IN_MS);
+          })
+          .catch(() => {
+            // Still blocked until an explicit button tap
+          });
+      } else {
+        enableAndPlay();
+      }
+    };
+
+    window.addEventListener("pointerdown", handleFirstGesture, {
+      capture: true,
+      passive: true,
+    });
+    window.addEventListener("keydown", handleFirstGesture, { capture: true });
+
+    return () => {
+      window.removeEventListener("pointerdown", handleFirstGesture, true);
+      window.removeEventListener("keydown", handleFirstGesture, true);
+    };
+  }, [
+    activeSlug,
+    audioUnlocked,
+    enableAndPlay,
+    ensureDecks,
+    fadeDeckVolume,
+    hasAudioFile,
+    needsInteraction,
+    onUnlockAudio,
+  ]);
 
   return {
     isPlaying,

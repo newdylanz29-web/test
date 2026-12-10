@@ -76,7 +76,7 @@ export function JourneyExperience() {
   const narrator = useAudioNarrator({
     activeSlug,
     lang,
-    audioUnlocked,
+    audioUnlocked: audioUnlocked || hasCompletedWelcome,
     onUnlockAudio: unlockAudio,
   });
 
