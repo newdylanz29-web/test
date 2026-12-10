@@ -47,6 +47,7 @@
 - `app/page.tsx` → `components/JourneyExperience.tsx`, `LandmarkSection.tsx`, `LandmarkPanoramaViewer.tsx`, `Panorama360Canvas.tsx`, `LiquidLanguageSwitcher.tsx`, `StationProgressBar.tsx`, `BrocadeDivider.tsx`, `SiteFooter.tsx`, `ClickParticleBurst.tsx`, `SnowfallOverlay.tsx`, `SiteProtection.tsx`, `WelcomeModal.tsx`, `EditNameModal.tsx`, `AudioControlDock.tsx`, `Header.tsx`.
 - `app/di-tich/[slug]/page.tsx` (`generateStaticParams()` cho 6 địa danh) → `components/LandmarkDetailView.tsx`.
 - `app/tieng-mong/page.tsx` & `app/tieng-mong/[id]/page.tsx` (`generateStaticParams()` cho `01`..`10`, `dynamicParams = false`) → `components/HmongPhraseDetail.tsx`, `HmongIllustration.tsx`.
+- `app/duoc-lieu/page.tsx` → `components/HerbAiLens.tsx` & `data/herbDatabase.ts` (Ống kính AI Teachable Machine `MEuLmywXN` nhận diện 12 dược liệu bản địa Yên Minh).
 - `app/giai-do/page.tsx` → `components/QuizArena.tsx` (bọc `useSearchParams()` trong `<Suspense>` cho `?tv=1`), `LeaderboardTable.tsx`, `TvLeaderboardView.tsx`, `lib/qrcode.ts`, `data/demoPlayers.ts`.
 - `context/AppContext.tsx`: Quản lý `playerName`, `lang` (`vi` | `en` | `hmong`), `audioUnlocked`, `isEditNameOpen`, hiệu ứng tuyết rơi (`snowEnabled`, `toggleSnow`), và nhạc nền xuyên trang (`bgmEnabled`, `bgmPlaying`, `toggleBgm`, `setBgmDucked`).
 - `hooks/`: `useAudioNarrator.ts`, `useHmongAudio.ts`, `useBackgroundMusic.ts`.

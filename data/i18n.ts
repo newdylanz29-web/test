@@ -102,6 +102,8 @@ export const UI_COPY = {
     snowTitle: "Hiệu ứng tuyết rơi",
     snowOnTitle: "Bật tuyết rơi",
     snowOffTitle: "Tắt tuyết rơi",
+    menuHerbBtn: "Ống kính AI Dược liệu",
+    menuHerbDesc: "Camera AI nhận diện 12 cây thuốc bản địa Yên Minh",
   },
   en: {
     schoolName: "Yen Minh Secondary & High School",
@@ -204,6 +206,8 @@ export const UI_COPY = {
     snowTitle: "Snowfall Effect",
     snowOnTitle: "Turn on snowfall",
     snowOffTitle: "Turn off snowfall",
+    menuHerbBtn: "AI Medicinal Herb Lens",
+    menuHerbDesc: "AI camera identifying 12 indigenous highland herbs",
   },
   hmong: {
     schoolName: "Tsev Kawm Ntawv Yeej Mees",
@@ -306,6 +310,8 @@ export const UI_COPY = {
     snowTitle: "Daus poob",
     snowOnTitle: "Qhib daus poob",
     snowOffTitle: "Kaw daus poob",
+    menuHerbBtn: "AI Saib Tshuaj Ntsuab",
+    menuHerbDesc: "Camera AI txheeb 12 yam tshuaj ntsuab Yeej Mees",
   },
 } as const;
 

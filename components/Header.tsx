@@ -13,6 +13,7 @@ import {
   Loader2,
   Music,
   PencilLine,
+  ScanLine,
   Snowflake,
   Trophy,
   User,
@@ -59,7 +60,8 @@ export function Header({
 
   const isQuizPage = Boolean(pathname?.startsWith("/giai-do"));
   const isDictPage = Boolean(pathname?.startsWith("/tieng-mong"));
-  const isHomeOrDetail = !isQuizPage && !isDictPage;
+  const isHerbPage = Boolean(pathname?.startsWith("/duoc-lieu"));
+  const isHomeOrDetail = !isQuizPage && !isDictPage && !isHerbPage;
 
   // Close menu on Escape key & lock background scroll cleanly while open
   useEffect(() => {
@@ -551,6 +553,33 @@ export function Header({
                             </span>
                             <span className="block truncate text-xs text-[#F5F3EE]/65">
                               {t.menuDictDesc}
+                            </span>
+                          </span>
+                        </div>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-[#F5F3EE]/45 transition-transform group-hover:translate-x-0.5 group-hover:text-white" />
+                      </Link>
+
+                      {/* AI Medicinal Herb Lens (/duoc-lieu) */}
+                      <Link
+                        href="/duoc-lieu"
+                        id="header-herb-nav-btn"
+                        onClick={() => setIsMenuOpen(false)}
+                        className={`group flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all ${
+                          isHerbPage
+                            ? "border-[#10B981]/65 bg-[#10B981]/18 text-white"
+                            : "border-white/10 bg-white/[0.04] text-[#F5F3EE] hover:border-[#10B981]/45 hover:bg-white/[0.09]"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#10B981]/22 text-[#34D399]">
+                            <ScanLine className="h-5 w-5" />
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block text-sm font-semibold">
+                              {t.menuHerbBtn}
+                            </span>
+                            <span className="block truncate text-xs text-[#F5F3EE]/65">
+                              {t.menuHerbDesc}
                             </span>
                           </span>
                         </div>
