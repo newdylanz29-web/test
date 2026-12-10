@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono } from "next/font/google";
 import { ClickParticleBurst } from "@/components/ClickParticleBurst";
 import { SiteProtection } from "@/components/SiteProtection";
+import { SnowfallOverlay } from "@/components/SnowfallOverlay";
 import { AppProvider } from "@/context/AppContext";
 import "./globals.css";
 
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <AppProvider>
+          <SnowfallOverlay />
           <ClickParticleBurst />
           <SiteProtection />
           {children}

@@ -40,19 +40,38 @@ export function SiteFooter({
           <p className="text-xs text-[#F5F3EE]/62">{t.footerSub}</p>
         )}
 
-        <p
-          className={`pt-1.5 text-xs font-semibold tracking-wide ${
-            isPaper ? "text-[#7A352A]" : "text-[#F5F3EE]/78"
+        <div
+          className={`mx-auto mt-3 max-w-2xl space-y-1 border-t pt-3 text-xs leading-relaxed ${
+            isPaper
+              ? "border-[#5C1D16]/14 text-[#7A352A]"
+              : "border-white/10 text-[#F5F3EE]/76"
           }`}
         >
-          <span>Credit </span>
-          <span
-            style={{ color: isPaper ? "#5C1D16" : accentColor }}
-            className="font-bold"
+          <p className="font-semibold">
+            <span>Design &amp; Code: </span>
+            <span
+              style={{ color: isPaper ? "#5C1D16" : accentColor }}
+              className="font-bold"
+            >
+              Lưu Duy Lâm
+            </span>
+          </p>
+
+          <p className={isPaper ? "text-[#5C3A31]" : "text-[#F5F3EE]/72"}>
+            <span className="font-semibold">Voiceover: </span>
+            <span>
+              Đào Yến Như (VI) • Trần Trung Kiên (EN) • Mai &amp; Dua (Hmong)
+            </span>
+          </p>
+
+          <p
+            className={`pt-0.5 font-mono text-[11px] font-medium ${
+              isPaper ? "text-[#7A352A]/80" : "text-[#F5F3EE]/56"
+            }`}
           >
-            by Duy Lâm 12A1
-          </span>
-        </p>
+            © 2026 Lưu Duy Lâm
+          </p>
+        </div>
       </div>
     </footer>
   );

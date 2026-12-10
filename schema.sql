@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS leaderboard (
   score INTEGER NOT NULL,
   total INTEGER NOT NULL,
   time_seconds INTEGER NOT NULL,
+  is_demo INTEGER DEFAULT 0,
   created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -13,6 +13,7 @@ import {
   Loader2,
   Music,
   PencilLine,
+  Snowflake,
   Trophy,
   User,
   VolumeX,
@@ -43,10 +44,12 @@ export function Header({
     bgmLoading,
     bgmMissing,
     bgmNeedsInteraction,
+    snowEnabled,
     setLang,
     unlockAudio,
     openEditName,
     toggleBgm,
+    toggleSnow,
   } = useAppContext();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -177,8 +180,48 @@ export function Header({
             </div>
           </Link>
 
-          {/* Right Controls: Quick BGM Toggle + Single Unified Expanding Menu Button */}
-          <div className="flex shrink-0 items-center gap-2">
+          {/* Right Controls: Quick Snow Toggle + Quick BGM Toggle + Single Unified Expanding Menu Button */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {/* 1-Tap Snowfall Toggle Button */}
+            <motion.button
+              type="button"
+              id="header-snow-toggle-btn"
+              onClick={toggleSnow}
+              whileTap={{ scale: 0.94 }}
+              aria-pressed={hydrated && snowEnabled}
+              aria-label={
+                hydrated && snowEnabled ? t.snowOffTitle : t.snowOnTitle
+              }
+              title={hydrated && snowEnabled ? t.snowOffTitle : t.snowOnTitle}
+              style={
+                hydrated && snowEnabled
+                  ? {
+                      borderColor: paperTheme
+                        ? "rgba(30, 58, 95, 0.45)"
+                        : "rgba(186, 230, 253, 0.45)",
+                      backgroundColor: paperTheme
+                        ? "rgba(30, 58, 95, 0.1)"
+                        : "rgba(56, 189, 248, 0.18)",
+                    }
+                  : undefined
+              }
+              className={`inline-flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full border transition-all ${
+                paperTheme
+                  ? hydrated && snowEnabled
+                    ? "text-[#1E3A5F] shadow-xs"
+                    : "border-[#5C1D16]/20 bg-[#5C1D16]/[0.05] text-[#5C1D16]/45 hover:bg-[#5C1D16]/10"
+                  : hydrated && snowEnabled
+                  ? "text-[#BAE6FD] shadow-sm"
+                  : "border-white/15 bg-white/[0.06] text-[#F5F3EE]/45 hover:border-white/28 hover:bg-white/[0.12] hover:text-[#F5F3EE]/80"
+              }`}
+            >
+              <Snowflake
+                className={`h-4 w-4 ${
+                  hydrated && snowEnabled ? "animate-[spin_9s_linear_infinite]" : ""
+                }`}
+              />
+            </motion.button>
+
             {/* 1-Tap Background Music Toggle Button (min 48px touch target) */}
             <motion.button
               type="button"
@@ -570,8 +613,59 @@ export function Header({
                     </nav>
                   </div>
 
-                  {/* 4. Ambient Background Music Control Row */}
-                  <div className="border-t border-white/10 pt-3">
+                  {/* 4. Ambient Background Music & Snowfall Controls */}
+                  <div className="space-y-2 border-t border-white/10 pt-3">
+                    <button
+                      type="button"
+                      id="menu-snow-toggle-row"
+                      onClick={toggleSnow}
+                      role="switch"
+                      aria-checked={hydrated && snowEnabled}
+                      className="flex min-h-[54px] w-full items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-left transition-colors hover:border-white/25 hover:bg-white/[0.08]"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
+                            hydrated && snowEnabled
+                              ? "bg-[#38BDF8]/22 text-[#BAE6FD]"
+                              : "bg-white/10 text-[#F5F3EE]/55"
+                          }`}
+                        >
+                          <Snowflake className="h-4 w-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-semibold text-[#F5F3EE]">
+                            {t.snowTitle}
+                          </span>
+                          <span className="block truncate text-[11px] text-[#F5F3EE]/62">
+                            {hydrated && snowEnabled ? t.menuBgmOn : t.menuBgmOff}
+                          </span>
+                        </span>
+                      </div>
+
+                      <span
+                        style={{
+                          backgroundColor:
+                            hydrated && snowEnabled
+                              ? "#38BDF8"
+                              : "rgba(255,255,255,0.18)",
+                        }}
+                        className="relative flex h-7 w-12 shrink-0 items-center rounded-full p-0.5 transition-colors duration-300"
+                      >
+                        <motion.span
+                          layout
+                          transition={{
+                            type: "spring",
+                            stiffness: 450,
+                            damping: 30,
+                          }}
+                          className={`h-6 w-6 rounded-full bg-white shadow-sm ${
+                            hydrated && snowEnabled ? "ml-auto" : "mr-auto"
+                          }`}
+                        />
+                      </span>
+                    </button>
+
                     <button
                       type="button"
                       id="menu-bgm-toggle-row"

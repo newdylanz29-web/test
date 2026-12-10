@@ -99,6 +99,9 @@ export const UI_COPY = {
     menuBgmMissing: "Chưa có file /audio/bgm.mp3",
     bgmToggleOnTitle: "Bật nhạc nền",
     bgmToggleOffTitle: "Tắt nhạc nền",
+    snowTitle: "Hiệu ứng tuyết rơi",
+    snowOnTitle: "Bật tuyết rơi",
+    snowOffTitle: "Tắt tuyết rơi",
   },
   en: {
     schoolName: "Yen Minh Secondary & High School",
@@ -198,6 +201,9 @@ export const UI_COPY = {
     menuBgmMissing: "Missing /audio/bgm.mp3",
     bgmToggleOnTitle: "Turn on background music",
     bgmToggleOffTitle: "Turn off background music",
+    snowTitle: "Snowfall Effect",
+    snowOnTitle: "Turn on snowfall",
+    snowOffTitle: "Turn off snowfall",
   },
   hmong: {
     schoolName: "Tsev Kawm Ntawv Yeej Mees",
@@ -297,6 +303,9 @@ export const UI_COPY = {
     menuBgmMissing: "Tsis tau muaj /audio/bgm.mp3",
     bgmToggleOnTitle: "Qhib suab paj nruag",
     bgmToggleOffTitle: "Kaw suab paj nruag",
+    snowTitle: "Daus poob",
+    snowOnTitle: "Qhib daus poob",
+    snowOffTitle: "Kaw daus poob",
   },
 } as const;
 

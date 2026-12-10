@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, {
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -13,6 +20,7 @@ import {
   HelpCircle,
   Lightbulb,
   Loader2,
+  MonitorPlay,
   PencilLine,
   Play,
   RotateCcw,
@@ -30,6 +38,7 @@ import {
   type LeaderboardEntry,
 } from "@/components/LeaderboardTable";
 import { SiteFooter } from "@/components/SiteFooter";
+import { TvLeaderboardView } from "@/components/TvLeaderboardView";
 import { useAppContext } from "@/context/AppContext";
 import { QUIZ_QUESTIONS } from "@/data/quizQuestions";
 
@@ -44,7 +53,7 @@ function formatClock(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function QuizArena() {
+function StandardQuizArena() {
   const { playerName, lang, hydrated, setPlayerName, openEditName } =
     useAppContext();
   const isVi = lang !== "en";
@@ -151,6 +160,7 @@ export function QuizArena() {
             score: finalScore,
             total: finalTotal,
             time_seconds: finalTimeSeconds,
+            is_demo: 0,
           }),
         });
         const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
@@ -357,6 +367,15 @@ export function QuizArena() {
                   {isVi ? "Xem bảng xếp hạng ngay" : "View Leaderboard Now"}
                 </span>
               </button>
+
+              <Link
+                href="/giai-do?tv=1"
+                id="quiz-open-tv-mode-link"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#34D399]/40 bg-[#34D399]/14 px-4 text-sm font-semibold text-[#A7F3D0] transition-colors hover:bg-[#34D399]/24"
+              >
+                <MonitorPlay className="h-4 w-4" />
+                <span>{isVi ? "Màn hình TV" : "TV Display"}</span>
+              </Link>
 
               <Link
                 href="/"
@@ -1000,5 +1019,28 @@ export function QuizArena() {
         </div>
       )}
     </div>
+  );
+}
+
+function QuizArenaModeRouter() {
+  const searchParams = useSearchParams();
+  const isTvMode = searchParams.get("tv") === "1";
+
+  if (isTvMode) {
+    return <TvLeaderboardView />;
+  }
+
+  return <StandardQuizArena />;
+}
+
+/**
+ * Wraps `useSearchParams()` (?tv=1) inside a React `<Suspense>` boundary
+ * so Next.js static export (`output: 'export'`) builds cleanly on Cloudflare.
+ */
+export function QuizArena() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#13261C]" />}>
+      <QuizArenaModeRouter />
+    </Suspense>
   );
 }

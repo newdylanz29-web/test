@@ -34,12 +34,13 @@ interface LeaderboardRow {
   score: number;
   total: number;
   time_seconds: number;
+  is_demo: number;
   created_at: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
@@ -54,6 +55,16 @@ function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
+async function ensureIsDemoColumn(db: D1Database): Promise<void> {
+  try {
+    await db
+      .prepare("ALTER TABLE leaderboard ADD COLUMN is_demo INTEGER DEFAULT 0")
+      .run();
+  } catch {
+    // Column already exists on table — safe to ignore
+  }
+}
+
 export async function onRequestOptions(): Promise<Response> {
   return new Response(null, {
     status: 204,
@@ -63,7 +74,8 @@ export async function onRequestOptions(): Promise<Response> {
 
 /**
  * GET /api/leaderboard
- * Returns Top 50 players sorted by highest score DESC, fastest time_seconds ASC, earliest id ASC.
+ * Returns Top 50 players sorted by highest score DESC, fastest time_seconds ASC, earliest id ASC,
+ * plus total_count of all recorded runs.
  */
 export async function onRequestGet(
   context: PagesFunctionContext
@@ -74,34 +86,47 @@ export async function onRequestGet(
       {
         error: "D1 database binding (DB) is not configured.",
         entries: [],
+        total_count: 0,
       },
       500
     );
   }
 
   try {
-    const result = await db
-      .prepare(
-        `SELECT id, name, score, total, time_seconds, created_at
-         FROM leaderboard
-         ORDER BY score DESC, time_seconds ASC, id ASC
-         LIMIT 50`
-      )
-      .all<LeaderboardRow>();
+    await ensureIsDemoColumn(db);
+
+    const [topResult, countRow] = await Promise.all([
+      db
+        .prepare(
+          `SELECT id, name, score, total, time_seconds, COALESCE(is_demo, 0) AS is_demo, created_at
+           FROM leaderboard
+           ORDER BY score DESC, time_seconds ASC, id ASC
+           LIMIT 50`
+        )
+        .all<LeaderboardRow>(),
+      db
+        .prepare(`SELECT COUNT(*) AS count FROM leaderboard`)
+        .first<{ count: number }>(),
+    ]);
+
+    const entries = topResult.results ?? [];
+    const totalCount =
+      typeof countRow?.count === "number" ? countRow.count : entries.length;
 
     return jsonResponse({
-      entries: result.results ?? [],
+      entries,
+      total_count: totalCount,
     });
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to query leaderboard.";
-    return jsonResponse({ error: message, entries: [] }, 500);
+    return jsonResponse({ error: message, entries: [], total_count: 0 }, 500);
   }
 }
 
 /**
  * POST /api/leaderboard
- * Body: { name: string, score: number, total: number, time_seconds: number }
+ * Body: { name: string, score: number, total: number, time_seconds: number, is_demo?: number | boolean }
  */
 export async function onRequestPost(
   context: PagesFunctionContext
@@ -126,6 +151,7 @@ export async function onRequestPost(
   const total = Number.isInteger(body.total) ? Number(body.total) : 15;
   const score = Number(body.score);
   const timeSeconds = Number(body.time_seconds);
+  const isDemo = body.is_demo === 1 || body.is_demo === true ? 1 : 0;
 
   if (!name) {
     return jsonResponse({ error: "Player name is required." }, 400);
@@ -145,12 +171,14 @@ export async function onRequestPost(
   }
 
   try {
+    await ensureIsDemoColumn(db);
+
     const insertResult = await db
       .prepare(
-        `INSERT INTO leaderboard (name, score, total, time_seconds)
-         VALUES (?, ?, ?, ?)`
+        `INSERT INTO leaderboard (name, score, total, time_seconds, is_demo)
+         VALUES (?, ?, ?, ?, ?)`
       )
-      .bind(name, score, total, timeSeconds)
+      .bind(name, score, total, timeSeconds, isDemo)
       .run();
 
     const insertedId = insertResult.meta?.last_row_id;
@@ -159,7 +187,7 @@ export async function onRequestPost(
     if (typeof insertedId === "number") {
       entry = await db
         .prepare(
-          `SELECT id, name, score, total, time_seconds, created_at
+          `SELECT id, name, score, total, time_seconds, COALESCE(is_demo, 0) AS is_demo, created_at
            FROM leaderboard
            WHERE id = ?`
         )
@@ -176,6 +204,7 @@ export async function onRequestPost(
           score,
           total,
           time_seconds: timeSeconds,
+          is_demo: isDemo,
           created_at: new Date().toISOString(),
         },
       },
@@ -184,6 +213,47 @@ export async function onRequestPost(
   } catch (err) {
     const message =
       err instanceof Error ? err.message : "Failed to save score.";
+    return jsonResponse({ error: message }, 500);
+  }
+}
+
+/**
+ * DELETE /api/leaderboard?demo=1
+ * Deletes ONLY demo records (is_demo = 1), preserving 100% of real player scores.
+ */
+export async function onRequestDelete(
+  context: PagesFunctionContext
+): Promise<Response> {
+  const db = context.env.DB;
+  if (!db) {
+    return jsonResponse(
+      { error: "D1 database binding (DB) is not configured." },
+      500
+    );
+  }
+
+  const url = new URL(context.request.url);
+  if (url.searchParams.get("demo") !== "1") {
+    return jsonResponse(
+      { error: "Only demo data deletion (?demo=1) is permitted." },
+      400
+    );
+  }
+
+  try {
+    await ensureIsDemoColumn(db);
+
+    const deleteResult = await db
+      .prepare(`DELETE FROM leaderboard WHERE is_demo = 1`)
+      .run();
+
+    return jsonResponse({
+      success: true,
+      deleted: deleteResult.meta?.changes ?? 0,
+    });
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : "Failed to clear demo entries.";
     return jsonResponse({ error: message }, 500);
   }
 }

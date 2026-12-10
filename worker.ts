@@ -1,4 +1,5 @@
 import {
+  onRequestDelete,
   onRequestGet,
   onRequestOptions,
   onRequestPost,
@@ -20,6 +21,7 @@ const worker = {
       if (request.method === "OPTIONS") return onRequestOptions();
       if (request.method === "GET") return onRequestGet({ request, env });
       if (request.method === "POST") return onRequestPost({ request, env });
+      if (request.method === "DELETE") return onRequestDelete({ request, env });
       return new Response("Method Not Allowed", { status: 405 });
     }
 
